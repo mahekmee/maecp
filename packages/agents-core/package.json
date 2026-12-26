@@ -1,0 +1,26 @@
+{
+  "name": "@maecp/agents-core",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc build --project tsconfig.agents-core.json",
+    "test": "vitest run",
+    "vitest": "vitest"
+  },
+  "vitest": {
+    "alias": {
+      "@maecp/contracts": "/packages/contracts/src",
+      "@maecp/agents-core": "/packages/agents-core/src"
+    }
+  },
+  "dependencies": {
+    "@maecp/contracts": "0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0",
+    "zod": "^3.22.0"
+  }
+}
