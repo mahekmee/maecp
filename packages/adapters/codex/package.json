@@ -1,0 +1,19 @@
+{
+  "name": "@maecp/adapter-codex",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc build --project tsconfig.codex.json",
+    "test": "vitest run --project codex"
+  },
+  "dependencies": {
+    "@maecp/agents-core": "0.1.0",
+    "@maecp/contracts": "0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}
