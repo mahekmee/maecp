@@ -21,7 +21,7 @@ import { z } from "zod";
 import { hmacSha256 } from "@maecp/crypto";
 import { db } from "../../packages/db/src/index";
 import { 
-  webhookDeliveries, repositories, organizations,
+  webhookDeliveries, repositories, organizations, auditEvents,
   tasks, pullRequests, agentInstances
 } from "../../packages/db/src/index";
 
@@ -288,8 +288,22 @@ async function processPushEvent(payload: any): Promise<{ subjectId?: string; sub
     }).where(db.eq(repositories.githubId, repository.id));
   }
 
-  // TODO: Queue sync job
-  // TODO: Check for new commits, branches, etc.
+  // Record audit event for repository sync
+  const senderId = sender?.id || 0;
+  await db.insert(auditEvents).values({
+    orgId: repo[0]?.orgId || "",
+    actorType: "github",
+    actorId: senderId,
+    action: "repo_sync",
+    subjectType: "repository",
+    subjectId: repository.id,
+    correlationId: req.correlationId,
+    metadata: {
+      repositoryName: repository.full_name,
+      branch: payload.head_commit?.branch,
+      commit: payload.head_commit?.id,
+    },
+  });
 
   return {
     subjectId: repository.id.toString(),
@@ -366,6 +380,24 @@ async function processPullRequestEvent(payload: any): Promise<{ subjectId?: stri
     }).where(db.eq(pullRequests.githubId, number));
   }
 
+  // Record audit event for PR activity
+  const senderId = sender?.id || 0;
+  const prAction = payload.action || 'opened';
+  await db.insert(auditEvents).values({
+    orgId: repo[0]?.orgId || "",
+    actorType: "github",
+    actorId: senderId,
+    action: prAction,
+    subjectType: "pull_request",
+    subjectId: number,
+    correlationId: req.correlationId,
+    metadata: {
+      prNumber: number,
+      prTitle: pull_request.title,
+      state: pull_request.state,
+    },
+  });
+
   return {
     subjectId: pull_request.id.toString(),
     subjectType: "pull_request",
@@ -406,8 +438,22 @@ async function processIssuesEvent(payload: any): Promise<{ subjectId?: string; s
     });
   }
 
-  // TODO: Process issue action (opened, closed, reopened, etc.)
-  // TODO: Queue issue sync job
+  // Record audit event for issue activity
+  const senderId = issue?.sender?.id || 0;
+  await db.insert(auditEvents).values({
+    orgId: repo[0]?.orgId || "",
+    actorType: "github",
+    actorId: senderId,
+    action: payload.action || 'opened',
+    subjectType: "issue",
+    subjectId: issue.id,
+    correlationId: req.correlationId,
+    metadata: {
+      issueNumber: issue.number,
+      issueTitle: issue.title,
+      state: issue.state,
+    },
+  });
 
   return {
     subjectId: issue.id.toString(),
