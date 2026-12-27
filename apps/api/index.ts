@@ -20,8 +20,14 @@ import { ApolloServer } from "apollo-server-express";
 // Import route handlers
 import { handleMeta } from "./routes/meta";
 import { handleLive, handleReady } from "./routes/health";
-import { handleListTasks, handleCreateTask, handleGetTask, handleUpdateTask } from "./routes/tasks";
-import { handleAssignTask, handleRunAttempt, handleCancelAttempt } from "./routes/tasks";
+import { handleListTasks, handleCreateTask, handleGetTask, handleUpdateTask, handleAssignTask, handleRunAttempt, handleCancelAttempt } from "./routes/tasks";
+import { handleDetectConflict } from "./routes/conflicts";
+import { handleStartIntegrationRun, handleCheckIntegrationConflicts, handleCancelIntegrationRun } from "./routes/integration";
+import { handleGetSecurityFindings, handleCreateSecurityFinding, handleReviewActions, handleReviewDockerfile, handleSanitizeContent } from "./routes/security";
+import { handleGetRepositoryContext, handleCreateMemoryEntry, handleSearchMemoryEntries } from "./routes/memory";
+import { handleCreateUsageRecord, handleGetUsageSummary, handleGenerateAgentComparison, handleCheckBudget } from "./routes/cost";
+import { handleGitHubWebhook } from "./routes/webhooks";
+import { handleSignin, handleCallback, handleRefresh, handleRevoke, handleListOrgs, handleGetOrg, handleListRepos, handleGetRepo, handleListAgentInstances, handleRegisterAgentInstance } from "./routes/auth";
 import { z } from "zod";
 
 // ============================================================
@@ -103,6 +109,75 @@ app.patch("/api/v1/tasks/:id", handleUpdateTask);
 app.post("/api/v1/tasks/:id/assign", handleAssignTask);
 app.post("/api/v1/tasks/:id/run", handleRunAttempt);
 app.post("/api/v1/tasks/:id/cancel", handleCancelAttempt);
+
+// Auth
+app.post("/api/v1/auth/signin", handleSignin);
+app.get("/api/v1/auth/callback", handleCallback);
+app.post("/api/v1/auth/refresh", handleRefresh);
+app.post("/api/v1/auth/revoke", handleRevoke);
+
+// Organizations
+app.get("/api/v1/orgs", handleListOrgs);
+app.get("/api/v1/orgs/:orgId", handleGetOrg);
+
+// Repositories
+app.get("/api/v1/repositories", handleListRepos);
+app.get("/api/v1/repositories/:id", handleGetRepo);
+
+// Agent Instances
+app.get("/api/v1/agent-instances", handleListAgentInstances);
+app.post("/api/v1/agent-instances", handleRegisterAgentInstance);
+
+// Conflict detection
+app.post("/api/v1/conflicts/detect", handleDetectConflict);
+app.post("/api/v1/repositories/sync", handleSyncRepo);
+app.get("/api/v1/conflicts/:id", (req, res) => {
+  return res.status(200).json({ data: { id: req.params.id }, message: "Conflict endpoint - coming soon" });
+});
+app.get("/api/v1/conflicts", (req, res) => {
+  return res.status(200).json({ data: [], message: "List conflicts endpoint - coming soon" });
+});
+
+// Integration testing
+app.post("/api/v1/integration-runs/start", handleStartIntegrationRun);
+app.get("/api/v1/integration-runs/:id", (req, res) => {
+  return res.status(200).json({ data: { id: req.params.id }, message: "Integration run endpoint - coming soon" });
+});
+app.post("/api/v1/integration-runs/:id/cancel", handleCancelIntegrationRun);
+app.get("/api/v1/integration-runs", (req, res) => {
+  return res.status(200).json({ data: [], message: "List integration runs endpoint - coming soon" });
+});
+
+// Security scanning
+app.get("/api/v1/security/findings", handleGetSecurityFindings);
+app.post("/api/v1/security/findings", handleCreateSecurityFinding);
+app.post("/api/v1/security/scan/actions", (req, res) => {
+  return res.status(200).json({ data: [], message: "GitHub Actions security review endpoint - coming soon" });
+});
+app.post("/api/v1/security/scan/dockerfile", (req, res) => {
+  return res.status(200).json({ data: [], message: "Dockerfile security review endpoint - coming soon" });
+});
+app.post("/api/v1/security/sanitize", handleSanitizeContent);
+
+// GitHub webhooks
+app.post("/api/webhooks/github", handleGitHubWebhook);
+
+// Repository memory
+app.get("/api/v1/memory/repository", handleGetRepositoryContext);
+app.get("/api/v1/memory/task", (req, res) => {
+  return res.status(200).json({ data: [], message: "Task memory endpoint - coming soon" });
+});
+app.post("/api/v1/memory/entries", handleCreateMemoryEntry);
+app.get("/api/v1/memory/search", handleSearchMemoryEntries);
+
+// Cost and usage
+app.get("/api/v1/usage/summary", handleGetUsageSummary);
+app.get("/api/v1/usage/agent/:id", (req, res) => {
+  return res.status(200).json({ data: { id: req.params.id }, message: "Agent usage endpoint - coming soon" });
+});
+app.post("/api/v1/budgets", (req, res) => {
+  return res.status(200).json({ data: {}, message: "Budget creation endpoint - coming soon" });
+});
 
 // ============================================================
 // 404 Handler

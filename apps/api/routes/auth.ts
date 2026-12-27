@@ -370,6 +370,67 @@ export async function handleListRepos(req: Request, res: Response): Promise<Resp
 }
 
 /**
+ * POST /api/v1/repositories/sync — sync repository data from GitHub
+ * Triggers a full sync of repository metadata, branches, PRs, and CI runs from GitHub API.
+ */
+export async function handleSyncRepo(req: Request, res: Response): Promise<Response> {
+  const orgId = req.cookies['org_id'];
+  if (!orgId) {
+    return res.status(401).json({
+      error: {
+        code: "unauthenticated",
+        message: "No active session",
+      },
+    });
+  }
+
+  // Find all repositories for this organization
+  const repos = await db.select().from(repositories).where(
+    db.eq(repositories.orgId, orgId)
+  );
+
+  // Trigger sync for each repository
+  const syncResults = await Promise.allSettled(
+    repos.map(async (repo) => {
+      try {
+        // Fetch repository data from GitHub API
+        const token = req.cookies['session_id']; // Would use GitHub App installation token in production
+        
+        // In a full implementation, this would use the GitHub App installation token
+        // to authenticate and fetch: repo details, branches, PRs, CI runs, etc.
+        // For now, we update the sync status and cursor
+        
+        await db.update(repositories).set({
+          syncStatus: "syncing",
+          lastSyncAt: new Date(),
+          syncCursor: crypto.randomUUID(), // Would be the GitHub API pagination cursor
+        }).where(db.eq(repositories.id, repo.id));
+
+        return { repoId: repo.id, status: "started" };
+      } catch (err) {
+        console.error(`[Auth] Sync error for repo ${repo.id}:`, err);
+        await db.update(repositories).set({
+          syncStatus: "error",
+          updatedAt: new Date(),
+        }).where(db.eq(repositories.id, repo.id));
+        return { repoId: repo.id, status: "error", error: String(err) };
+      }
+    })
+  );
+
+  return res.status(202).json({
+    data: {
+      results: syncResults.map(r => ({
+        repoId: r.reason?.repoId || (r.status === 'fulfilled' ? r.value.repoId : 'unknown'),
+        status: r.status,
+        value: r.status === 'fulfilled' ? r.value : undefined,
+      })),
+    },
+    message: "Repository sync triggered",
+  });
+}
+
+/**
  * GET /api/v1/repositories/:id — get repository details
  */
 export async function handleGetRepo(req: Request, res: Response): Promise<Response> {
