@@ -16,6 +16,26 @@ export default defineConfig({
         find: "@maecp/agents-core",
         replacement: fileURLToPath(new URL("./packages/agents-core/src/index.ts", import.meta.url)),
       },
+      {
+        find: "@maecp/crypto",
+        replacement: fileURLToPath(new URL("./packages/crypto/src/index.ts", import.meta.url)),
+      },
+      {
+        find: "@maecp/policy",
+        replacement: fileURLToPath(new URL("./packages/policy/src/index.ts", import.meta.url)),
+      },
+      {
+        find: "@maecp/github",
+        replacement: fileURLToPath(new URL("./packages/github/src/index.ts", import.meta.url)),
+      },
+      {
+        find: "@maecp/queue",
+        replacement: fileURLToPath(new URL("./packages/queue/src/index.ts", import.meta.url)),
+      },
+      {
+        find: "@maecp/runner",
+        replacement: fileURLToPath(new URL("./packages/runner/src/index.ts", import.meta.url)),
+      },
     ],
   },
 });
