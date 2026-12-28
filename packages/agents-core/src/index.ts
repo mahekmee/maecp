@@ -17,7 +17,15 @@
  * - Every adapter package MUST pass the conformance kit.
  */
 
-import { AgentCapabilities, EnvironmentPolicy, TaskExecutionInput, TaskExecutionHandle, ExecutionStatus, CancelResult, UsageSample, AdapterEvent, ConnectionInfo, HealthCheckResult, Support } from "../contracts/src/index";
+import type {
+  AgentCapabilities,
+  CancelResult,
+  ExecutionStatus,
+  Support,
+  TaskExecutionHandle,
+  TaskExecutionInput,
+  UsageSample,
+} from "@maecp/contracts";
 
 // ============================================================
 // AgentAdapter Interface
@@ -158,6 +166,22 @@ export interface ConformanceFailure {
 // Conformance Kit Contract
 // ============================================================
 
+/** Capability-aware adapter shape exercised by the conformance kit. */
+export interface AgentAdapter {
+  providerKey: string;
+  name: string;
+  version: string;
+  connect: (config: AgentConnectionConfig) => Promise<ConnectionInfo>;
+  healthCheck: () => Promise<HealthCheckResult>;
+  getCapabilities: () => Promise<AgentCapabilities>;
+  executeTask: (input: TaskExecutionInput) => Promise<TaskExecutionHandle>;
+  getStatus: (handle: TaskExecutionHandle) => Promise<ExecutionStatus>;
+  cancelTask: (handle: TaskExecutionHandle) => Promise<CancelResult>;
+  getUsage: (handle: TaskExecutionHandle) => Promise<UsageSample[]>;
+  pauseTask?: (handle: TaskExecutionHandle) => Promise<{ status: ExecutionStatus; result?: unknown }>;
+  resumeTask?: (handle: TaskExecutionHandle) => Promise<{ status: ExecutionStatus; result?: unknown }>;
+}
+
 /**
  * Run the conformance kit against an adapter implementation.
  * 
@@ -173,31 +197,30 @@ export interface ConformanceFailure {
  * 9. Pause/resume: only available when support is "native" or "partial"
  * 10. Streaming events: streamingEvents support affects event emission
  */
-export function runConformanceKit(adapter: {
-  providerKey: string;
-  name: string;
-  version: string;
-  connect: (config: AgentConnectionConfig) => Promise<ConnectionInfo>;
-  healthCheck: () => Promise<HealthCheckResult>;
-  getCapabilities: () => Promise<AgentCapabilities>;
-  executeTask: (input: TaskExecutionInput) => Promise<TaskExecutionHandle>;
-  getStatus: (handle: TaskExecutionHandle) => Promise<ExecutionStatus>;
-  cancelTask: (handle: TaskExecutionHandle) => Promise<CancelResult>;
-  getUsage: (handle: TaskExecutionHandle) => Promise<UsageSample[]>;
-  // Optional — only when support is native/partial
-  pauseTask?: (handle: TaskExecutionHandle) => Promise<{ status: ExecutionStatus; result?: unknown }>;
-  resumeTask?: (handle: TaskExecutionHandle) => Promise<{ status: ExecutionStatus; result?: unknown }>;
-}): ConformanceResult => {
+export async function runConformanceKit(adapter: AgentAdapter): Promise<ConformanceResult> {
   const failures: ConformanceFailure[] = [];
   const warnings: string[] = [];
   let testsPassed = 0;
   let testsTotal = 0;
 
-  // Test 1: connect returnsConnectionInfo with valid capabilities
+  // Test 1: connect returns ConnectionInfo with valid capabilities
   testsTotal++;
   try {
-    // Minimal connect test - just verify the function exists and returns proper shape
-    testsPassed++;
+    const connection = await adapter.connect({
+      providerKey: adapter.providerKey,
+      orgId: "conformance-org",
+      agentInstanceId: "conformance-agent",
+    });
+    if (connection.connected && connection.sessionId && connection.capabilities.providerKey === adapter.providerKey) {
+      testsPassed++;
+    } else {
+      failures.push({
+        testName: "connect returns valid ConnectionInfo",
+        expected: "connected ConnectionInfo for adapter providerKey",
+        actual: connection,
+        message: "connect did not return a connected session with matching capabilities",
+      });
+    }
   } catch (e) {
     failures.push({
       testName: "connect returns valid ConnectionInfo",
@@ -210,7 +233,7 @@ export function runConformanceKit(adapter: {
   // Test 2: healthCheck returns healthy boolean
   testsTotal++;
   try {
-    const hc = adapter.healthCheck();
+    const hc = await adapter.healthCheck();
     if (hc && typeof hc.healthy === "boolean") {
       testsPassed++;
     } else {
@@ -233,7 +256,7 @@ export function runConformanceKit(adapter: {
   // Test 3: getCapabilities returns AgentCapabilities with all required fields
   testsTotal++;
   try {
-    const caps = adapter.getCapabilities();
+    const caps = await adapter.getCapabilities();
     const requiredFields = ["providerKey", "adapterVersion", "executeTask", "cancelTask", "streamingEvents", "usageReporting", "costReporting"];
     const missing = requiredFields.filter(f => !(f in caps));
     if (missing.length === 0) {
@@ -258,7 +281,7 @@ export function runConformanceKit(adapter: {
   // Test 4: executeTask returns a TaskExecutionHandle
   testsTotal++;
   try {
-    const handle = adapter.executeTask({
+    const handle = await adapter.executeTask({
       attemptId: "test-attempt-1",
       taskBrief: "Test task brief",
       acceptanceCriteria: ["Test acceptance criteria"],
@@ -275,7 +298,11 @@ export function runConformanceKit(adapter: {
       failures.push({
         testName: "executeTask returns TaskExecutionHandle",
         expected: "handle with providerKey, externalSessionRef, adapterVersion",
-        actual: handle ? `missing ${["providerKey", "externalSessionRef", "adapterVersion"].filter(k => !handle[k]).join(", ")}` : "null",
+        actual: handle ? `missing ${[
+          !handle.providerKey && "providerKey",
+          !handle.externalSessionRef && "externalSessionRef",
+          !handle.adapterVersion && "adapterVersion",
+        ].filter(Boolean).join(", ")}` : "null",
         message: handle ? `handle missing keys` : "executeTask returned null/undefined",
       });
     }
@@ -291,9 +318,29 @@ export function runConformanceKit(adapter: {
   // Test 5: getStatus returns ExecutionStatus from a persisted handle
   testsTotal++;
   try {
-    // This test assumes a handle was created; verify the function signature
-    // In real usage, the handle would be persisted and reloaded in a new process
-    testsPassed++; // Schema-level validation done in test suite
+    const handle = await adapter.executeTask({
+      attemptId: "test-attempt-status",
+      taskBrief: "Test status brief",
+      acceptanceCriteria: ["Test acceptance criteria"],
+      worktreePath: "/tmp/test-worktree-status",
+      baseSha: "test-sha",
+      branchName: "test-branch-status",
+      deadlineAt: new Date(Date.now() + 86400000).toISOString(),
+      environment: { allowed: [], denied: [] },
+      eventSink: async () => {},
+    });
+    const status = await adapter.getStatus(handle);
+    const validStatuses = ["queued", "preparing", "running", "validating", "publishing", "completed", "failed", "cancelled", "timed_out", "interrupted"];
+    if (status && validStatuses.includes(status.status)) {
+      testsPassed++;
+    } else {
+      failures.push({
+        testName: "getStatus returns ExecutionStatus",
+        expected: "ExecutionStatus with a valid status",
+        actual: status,
+        message: "getStatus did not return a valid ExecutionStatus",
+      });
+    }
   } catch (e) {
     failures.push({
       testName: "getStatus returns ExecutionStatus",
@@ -307,9 +354,9 @@ export function runConformanceKit(adapter: {
   testsTotal++;
   try {
     // Test with unsupported capability first
-    const caps = adapter.getCapabilities();
+    const caps = await adapter.getCapabilities();
     if (caps.cancelTask === "unsupported" || caps.cancelTask === "unknown") {
-      const result = adapter.cancelTask({
+      const result = await adapter.cancelTask({
         providerKey: adapter.providerKey,
         externalSessionRef: "test-session-1",
         adapterVersion: adapter.version,
@@ -405,9 +452,10 @@ export function runConformanceKit(adapter: {
       sessionId: "test-session",
       seq: 1,
       timestamp: new Date().toISOString(),
-      data: { status: "completed" },
+      data: {},
+      status: { status: "completed" },
     };
-    if (testEvent.type && testEvent.sessionId && typeof testEvent.seq === "number" && testEvent.timestamp) {
+    if (testEvent.type && testEvent.sessionId && typeof testEvent.seq === "number" && testEvent.timestamp && testEvent.status.status === "completed") {
       testsPassed++;
     } else {
       failures.push({
@@ -429,7 +477,7 @@ export function runConformanceKit(adapter: {
   // Test 9: Pause/resume only available when supported
   testsTotal++;
   try {
-    const caps = adapter.getCapabilities();
+    const caps = await adapter.getCapabilities();
     if (caps.pauseTask === undefined || caps.pauseTask === "unsupported" || caps.pauseTask === "unknown") {
       // pauseTask should not be callable or should return unsupported
       // This is a structural test - the adapter interface makes pauseTask optional
@@ -532,7 +580,7 @@ export function registerAdapter(providerKey: string, name: string, version: stri
     providerKey,
     name,
     version,
-    factory,
+    instantiate: factory,
   };
 }
 
@@ -545,30 +593,3 @@ export function getAdapter(providerKey: string): {
 } | undefined {
   return adapterRegistry[providerKey];
 }
-
-// ==========================================================//
-// Export all types, interfaces, and the registry
-// ============================================================
-
-export { 
-  AgentConnectionConfig,
-  ConnectionInfo,
-  HealthCheckResult,
-  AgentProviderRecord,
-  AgentProviderCapabilityRecord,
-  AdapterEventType,
-  AdapterEventBase,
-  StatusChangeEvent,
-  LogChunkEvent,
-  UsageSampleEvent,
-  ProgressEvent,
-  ArtifactRefEvent,
-  ErrorEvent,
-  AdapterEvent,
-  ConformanceResult,
-  ConformanceFailure,
-  runConformanceKit,
-  adapterRegistry,
-  registerAdapter,
-  getAdapter,
-};

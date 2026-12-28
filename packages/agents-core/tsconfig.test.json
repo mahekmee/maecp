@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "rootDir": "../..",
+    "baseUrl": ".",
+    "paths": {
+      "@maecp/contracts": ["../contracts/src/index.ts"],
+      "@maecp/agents-core": ["src/index.ts"]
+    },
+    "types": []
+  },
+  "include": ["src", "tests", "../contracts/src"]
+}

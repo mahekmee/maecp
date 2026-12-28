@@ -5,5 +5,18 @@
   "workspaces": [
     "packages/*",
     "apps/*"
-  ]
+  ],
+  "scripts": {
+    "test": "vitest run packages/agents-core/tests/conformance.test.ts",
+    "typecheck": "tsc -p packages/agents-core/tsconfig.test.json"
+  },
+  "dependencies": {
+    "zod": "^3.22.0",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
 }

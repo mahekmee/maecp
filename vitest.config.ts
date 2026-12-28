@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -6,20 +7,15 @@ export default defineConfig({
     environment: "node",
   },
   resolve: {
-    alias: {
-      "@maecp/contracts": "/packages/contracts/src",
-      "@maecp/agents-core": "/packages/agents-core/src",
-    },
-    extensions: [".ts", ".js"],
-  },
-  // Avoid the need for workspace hoisting by inlinezing deps
-  // transformMode: { web: [["oxc-transform", {]]} },
-},
-  // Enable Node.js resolution for workspace packages
-  node: {
-    // Don't externalize vitest internals
-    deps: {
-      flag: "both",
-    },
+    alias: [
+      {
+        find: "@maecp/contracts",
+        replacement: fileURLToPath(new URL("./packages/contracts/src/index.ts", import.meta.url)),
+      },
+      {
+        find: "@maecp/agents-core",
+        replacement: fileURLToPath(new URL("./packages/agents-core/src/index.ts", import.meta.url)),
+      },
+    ],
   },
 });

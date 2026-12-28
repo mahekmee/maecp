@@ -21,11 +21,11 @@ export type Support = z.infer<typeof SupportEnum>;
 export const AgentCapabilitiesSchema = z.object({
   providerKey: z.string(),
   adapterVersion: z.string(),
-  executeTask: Support,
-  cancelTask: Support,
-  pauseTask: Support.optional(),
-  resumeTask: Support.optional(),
-  streamingEvents: Support,
+  executeTask: SupportEnum,
+  cancelTask: SupportEnum,
+  pauseTask: SupportEnum.optional(),
+  resumeTask: SupportEnum.optional(),
+  streamingEvents: SupportEnum,
   usageReporting: z.enum(["exact", "estimated", "none", "unknown"]),
   costReporting: z.enum(["provider_reported", "configured_rate", "none", "unknown"]),
   models: z.array(z.string()).optional(),
@@ -58,7 +58,7 @@ export const TaskExecutionInputSchema = z.object({
   maxTurns: z.number().int().optional(),
   model: z.string().optional(),
   environment: EnvironmentPolicySchema,
-  eventSink: z.function().args(z.any()).returns(z.promise()), // (event: AdapterEvent) => Promise<void>
+  eventSink: z.function().args(z.any()).returns(z.promise(z.void())), // (event: AdapterEvent) => Promise<void>
 });
 
 export type TaskExecutionInput = z.infer<typeof TaskExecutionInputSchema>;
@@ -154,29 +154,5 @@ export const HealthCheckResultSchema = z.object({
 export type HealthCheckResult = z.infer<typeof HealthCheckResultSchema>;
 
 // ============================================================
-// Export All Types
+// All types are exported individually above
 // ============================================================
-
-export { 
-  SupportEnum,
-  AgentCapabilitiesSchema,
-  AgentCapabilities,
-  EnvironmentPolicySchema,
-  EnvironmentPolicy,
-  TaskExecutionInputSchema,
-  TaskExecutionInput,
-  TaskExecutionHandleSchema,
-  TaskExecutionHandle,
-  ExecutionStatusSchema,
-  ExecutionStatus,
-  CancelResultSchema,
-  CancelResult,
-  UsageSampleSchema,
-  UsageSample,
-  AdapterEventSchema,
-  AdapterEvent,
-  ConnectionInfoSchema,
-  ConnectionInfo,
-  HealthCheckResultSchema,
-  HealthCheckResult,
-};

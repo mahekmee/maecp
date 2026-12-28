@@ -16,8 +16,22 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { runConformanceKit, ConformanceResult, ConformanceFailure, AgentCapabilities, ExecutionStatus, CancelResult, UsageSample, TaskExecutionInput, TaskExecutionHandle, EnvironmentPolicy, Support, AgentConnectionConfig, HealthCheckResult } from "../../packages/agents-core/src/index";
-import { AgentCapabilitiesSchema } from "../../packages/contracts/src/index";
+import { runConformanceKit } from "../src/index";
+import type {
+  AgentConnectionConfig,
+  ConnectionInfo,
+  HealthCheckResult,
+} from "../src/index";
+import type {
+  AgentCapabilities,
+  CancelResult,
+  ExecutionStatus,
+  Support,
+  TaskExecutionHandle,
+  TaskExecutionInput,
+  UsageSample,
+} from "@maecp/contracts";
+import { AgentCapabilitiesSchema } from "@maecp/contracts";
 
 // ============================================================
 // Mock Adapter Implementations
@@ -40,6 +54,8 @@ function createMockAdapter(
   getStatus: (handle: TaskExecutionHandle) => Promise<ExecutionStatus>;
   cancelTask: (handle: TaskExecutionHandle) => Promise<CancelResult>;
   getUsage: (handle: TaskExecutionHandle) => Promise<UsageSample[]>;
+  pauseTask?: (handle: TaskExecutionHandle) => Promise<{ status: ExecutionStatus; result?: unknown }>;
+  resumeTask?: (handle: TaskExecutionHandle) => Promise<{ status: ExecutionStatus; result?: unknown }>;
 } {
   // Default capabilities
   const defaultCaps: AgentCapabilities = {
@@ -49,7 +65,7 @@ function createMockAdapter(
     cancelTask: "native",
     pauseTask: "native",
     resumeTask: "native",
-    streamingEvents: "none",
+    streamingEvents: "unsupported",
     usageReporting: "exact",
     costReporting: "provider_reported",
     models: [],
@@ -101,14 +117,16 @@ function createMockAdapter(
     },
     cancelTask: async (handle: TaskExecutionHandle): Promise<CancelResult> => {
       // Return truthful result based on capability
-      const caps = await getCapabilities();
+      const caps = defaultCaps;
       if (caps.cancelTask === "unsupported" || caps.cancelTask === "unknown") {
         return { success: false, reason: "cancel not supported", capability: caps.cancelTask };
       }
       // If supported, mark as cancelled
       return { success: true, reason: undefined, capability: caps.cancelTask };
     },
-    getUsage: async (handle: TaskExecutionHandle): Promise<UsageSample[]> => {
+    pauseTask: async (): Promise<{ status: ExecutionStatus }> => ({ status: { status: "running" } }),
+    resumeTask: async (): Promise<{ status: ExecutionStatus }> => ({ status: { status: "running" } }),
+    getUsage: async (): Promise<UsageSample[]> => {
       // Return usage sample with proper null handling
       return [
         {
@@ -314,8 +332,7 @@ describe("MAECP Agents-Core Conformance Kit", () => {
     const result = await adapter.cancelTask(handle);
     // Result should match CancelResult schema
     expect(result).toMatchObject({
-      success: expect(Boolean),
-      reason: expect(String).optional(),
+      success: expect.any(Boolean),
       capability: expect.stringMatching(/^(native|partial|unsupported|unknown)$/),
     });
   });
@@ -365,7 +382,7 @@ describe("MAECP Agents-Core Conformance Kit", () => {
   it("conformance: runConformanceKit produces valid result", async () => {
     const adapter = createMockAdapter(TEST_ADAPTER_KEY, "Test Adapter", "0.1.0");
 
-    const result = runConformanceKit({
+    const result = await runConformanceKit({
       providerKey: TEST_ADAPTER_KEY,
       name: "Test Adapter",
       version: "0.1.0",
@@ -376,6 +393,8 @@ describe("MAECP Agents-Core Conformance Kit", () => {
       getStatus: async (handle) => adapter.getStatus(handle),
       cancelTask: async (handle) => adapter.cancelTask(handle),
       getUsage: async (handle) => adapter.getUsage(handle),
+      pauseTask: adapter.pauseTask,
+      resumeTask: adapter.resumeTask,
     });
 
     expect(result).toBeDefined();
@@ -383,5 +402,27 @@ describe("MAECP Agents-Core Conformance Kit", () => {
     expect(result.testsPassed).toBeGreaterThanOrEqual(0);
     expect(Array.isArray(result.failures)).toBe(true);
     expect(Array.isArray(result.warnings)).toBe(true);
+    expect(result.failures).toEqual([]);
+    expect(result.testsPassed).toBe(result.testsTotal);
+  });
+
+  it("contracts: AgentCapabilitiesSchema accepts valid support values", () => {
+    const adapter = createMockAdapter("schema-adapter", "Schema Adapter", "0.1.0");
+    return adapter.getCapabilities().then((caps) => {
+      expect(AgentCapabilitiesSchema.safeParse(caps).success).toBe(true);
+    });
+  });
+
+  it("contracts: AgentCapabilitiesSchema rejects an invalid support value", () => {
+    const parsed = AgentCapabilitiesSchema.safeParse({
+      providerKey: "schema-adapter",
+      adapterVersion: "0.1.0",
+      executeTask: "sometimes",
+      cancelTask: "native",
+      streamingEvents: "unsupported",
+      usageReporting: "unknown",
+      costReporting: "unknown",
+    });
+    expect(parsed.success).toBe(false);
   });
 });
