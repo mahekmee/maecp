@@ -8,15 +8,27 @@ that label. Do not follow this as a guaranteed install recipe; use it to
 understand what a correct setup requires and what must be fixed first.
 No real credentials appear here — placeholders only.
 
+> **Update (2026-12-28, branch `feat/security-governance-kernel`):**
+> `pnpm-lock.yaml` now exists and canonical `pnpm install --ignore-scripts`,
+> `pnpm typecheck`, and `pnpm test` succeed (213 deterministic tests across
+> 7 files). New pure-domain packages `@maecp/crypto`, `@maecp/policy`,
+> `@maecp/github`, `@maecp/queue`, and `@maecp/runner` provide tested
+> HMAC verification, policy/approval evaluation, webhook normalization and
+> dedupe ports, leased job transitions, and container spec builders.
+> **This does NOT unblock the setup path below:** `apps/api/routes/webhooks.ts`
+> is still not wired to `@maecp/github`, `packages/db` and `apps/api` do not
+> typecheck, there are still no root `build`/`start` scripts, and no live
+> GitHub/Docker verification has been performed. See
+> `docs/tasks/2026-12-28-security-governance-kernel.md`.
+
 ## Prerequisites `[intended]`
 
 - Node.js LTS and pnpm (Corepack). The Dockerfiles pin `node:20-alpine`
   (`deploy/api/Dockerfile:1`); `technical.md:12-13` leaves the exact Node/pnpm
   versions Provisional pending an ADR. Note: `pnpm` was not on PATH in the
-  inspection environment; there is still no lockfile and no root
-  `build`/`start` scripts (a concurrent task added an untracked
-  `pnpm-workspace.yaml` and agents-core-only test/typecheck scripts during
-  inspection) — install/build commands are blocked today (see Blockers).
+  inspection environment; `pnpm-lock.yaml` now exists, but there are still no
+  root `build`/`start` scripts — install works, application build/start commands
+  are blocked today (see Blockers).
 - PostgreSQL 15 for the Compose database (`deploy/compose/docker-compose.yml:6`).
 - Docker + Docker Compose, if using containers.
 - A public HTTPS-reachable API origin for GitHub webhooks (local `http://`
@@ -141,7 +153,8 @@ Based only on files present:
    `./worker`, `./web` relative to `deploy/compose/`, but the Dockerfiles
    live in sibling `deploy/api|worker|web/` directories; (b) Dockerfiles run
    `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm start`, but there
-   is no lockfile and no such root scripts; (c) `apps/web/` is empty.
+   are still no such root `build`/`start` scripts (a lockfile now exists);
+   (c) `apps/web/` is empty.
    Also note `worker` depends on `api` with `condition: service_healthy`
    (`deploy/compose/docker-compose.yml:58-59`) yet neither the api service
    nor its Dockerfile defines a healthcheck — Compose will wait forever or
