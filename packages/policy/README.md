@@ -1,6 +1,18 @@
 # Policy Package
 
-**Status:** Phase 1 — Core Infrastructure
+**Status:** Phase 1 — Core Infrastructure (deterministic pure-domain kernel implemented 2026-12-28; API endpoints and persistence still planned/not implemented)
+
+## Implemented kernel (2026-12-28)
+
+`src/` implements a pure, deterministic policy engine with no DB, network, or model calls:
+
+- `catalog.ts` — default-deny action catalog, autonomy levels 0–3 (level 4 is rejected by config), roles, and hard prohibitions that cannot be overridden by policy, role, autonomy, or approval.
+- `engine.ts` — `evaluatePolicy` and `isValidBranchName`: tenant isolation, actor/role/autonomy checks, separation of duties, protected-branch protection, scope and sensitive-path enforcement, and revision-bound approval gates.
+- `paths.ts` — repository-relative path normalization, safe glob matching, out-of-scope detection, sensitive-path classification, and `.git/**` protection.
+- `approvals.ts` — `ApprovalSchema`, `validateApproval`, `consumeApproval`, `createApprovalRequest`; approvals are bound to org, action, subject, revision, and policy version, and only human users can decide them.
+- `tests/paths.test.ts`, `tests/policy.test.ts` — 141 deterministic tests.
+
+Verification and limitations: `docs/tasks/2026-12-28-security-governance-kernel.md`. API endpoints and DB persistence listed below are **not** implemented; the action names in `catalog.ts` are the source of truth for the implemented kernel.
 
 ## Purpose
 
@@ -78,15 +90,15 @@ Each action the platform can take is registered in the operation catalog with a 
 
 ## Phase 1 Deliverables
 
-- [ ] Deterministic policy engine implementation
-- [ ] Autonomy level configuration per org/repo/agent/task
-- [ ] Operation catalog with risk classes and approval rules
-- [ ] Approval request/decision flow with revision binding
-- [ ] Policy versioning and change management
-- [ ] Hard prohibitions enforced in code (no autonomous merge, no production deploy, no destructive Git, no bypassing protections)
-- [ ] Policy and approval unit tests
+- [x] Deterministic policy engine implementation (pure kernel; no DB/API wiring)
+- [ ] Autonomy level configuration persistence per org/repo/agent/task
+- [x] Operation catalog with risk classes and approval rules (`src/catalog.ts`)
+- [x] Approval request/decision flow with revision binding (pure data/validation; no persistence)
+- [ ] Policy versioning and change management persistence
+- [x] Hard prohibitions enforced in code (no autonomous merge, no production deploy, no destructive Git, no bypassing protections)
+- [x] Policy and approval unit tests
 - [ ] Policy and approval integration tests with scenario suites
-- [ ] Security tests for approval replay after SHA change, privilege escalation, etc.
+- [x] Security tests for approval replay after SHA change, privilege escalation, etc.
 
 ## Configuration
 
