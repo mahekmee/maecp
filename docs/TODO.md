@@ -17,7 +17,7 @@ Items below are concrete, verifiable follow-ups discovered during inspection and
 - [~] `WebhookDeliveryStore` and `WebhookProcessor` against PostgreSQL: pure store kernel + Drizzle backend + audit processor implemented and typechecked; unique delivery-ID claim requires a live PostgreSQL integration test and migration to verify.
 - [ ] Implement `@maecp/queue` transitions over PostgreSQL with conditional updates on status and lease token; add concurrency/expiry integration tests.
 - [ ] Implement a runner port that executes `@maecp/runner` container specs with `shell: false`; verify isolation with hostile README/issue/test fixtures and a real Docker/Podman runtime.
-- [ ] Add versioned org policy storage and an approval store with atomic consume (`status = 'approved'`), bound to action, subject, revision, and policy version.
+- [~] Versioned org policy storage and approval store with conditional-UPDATE consume (`status = 'approved'`), bound to action, subject, revision, and policy version: pure kernel + Drizzle backend + 13 deterministic tests typechecked and passing; live PostgreSQL constraint/concurrency verification and API route wiring remain blocked.
 - [ ] Implement GitHub App JWT + short-lived installation tokens downscoped per repository/task.
 
 ## P2 — self-hosting and product surfaces

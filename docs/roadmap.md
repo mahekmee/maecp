@@ -9,8 +9,9 @@
 |---|---|---|
 | Workspace install | **Works** (lockfile committed) | `pnpm install --ignore-scripts` succeeded; `pnpm-lock.yaml` generated with pnpm 10.0.0, updated with `@types/express` and `@maecp/db` workspace links |
 | Agent contract conformance | **Deterministic boundary works** | `packages/agents-core/tests/conformance.test.ts`: 12 passed (in-memory mock only) |
-| Crypto / policy / GitHub webhook boundary / queue / runner spec | **Deterministic boundary works** | `pnpm typecheck` exit 0; `pnpm test` 228 passed across 9 files |
-| Database layer (`packages/db`) | **Schema and store kernel verified; PostgreSQL integration pending** | 53 tables and 18 unique indexes compile under strict TypeScript; lazy `db` client; 7 schema/store-kernel tests pass; no live PostgreSQL instance or migration applied |
+| Crypto / policy / GitHub webhook boundary / queue / runner spec | **Deterministic boundary works** | `pnpm typecheck` exit 0; `pnpm test` 241 passed across 10 files |
+| Database layer (`packages/db`) | **Schema and store kernels verified; PostgreSQL integration pending** | 55 tables and 20 unique indexes compile under strict TypeScript; lazy `db` client; 20 schema/store-kernel tests pass (webhook delivery + governance); no live PostgreSQL instance or migration applied |
+| Governance persistence (`packages/db/src/governanceStore.ts`) | **Deterministic boundary works** | Versioned org policies, server-bound approval requests, human admin/owner decisions, separation of duties, atomic consume contract, and redacted audit events; 13 deterministic tests pass; Drizzle backend typechecked but not live-verified; not wired to API routes yet |
 | Webhook route (`apps/api/routes/webhooks.ts`) | **Deterministic boundary works** | Rewired to `@maecp/github`, raw-body capture registered before `express.json()`, Drizzle delivery store/tenant resolver, redacted audit sink; 8 route tests pass with injected doubles |
 | Other API routes (`apps/api`) | **Blocked** | Invalid Drizzle usage, undefined `handleSyncRepo`, broken error-handler `req`; does not typecheck as a whole; pre-existing `tasks.ts` work preserved untouched |
 | Dashboard (`apps/web`) | **Absent** | Directory empty; Compose `web` service cannot build |
@@ -21,7 +22,7 @@
 
 1. **Finish API baseline** — make remaining `apps/api` routes and `apps/api/index.ts` typecheck; preserve the uncommitted `apps/api/routes/tasks.ts` work.
 2. **PostgreSQL integration for webhook ingestion** — apply migrations, verify `webhook_deliveries.delivery_id` uniqueness under concurrency, and record a real delivery round-trip including audit event persistence.
-3. **Policy persistence and approvals** — versioned org policy storage, approval store with atomic consume, and audit events for every decision.
+3. **Policy persistence and approvals** — deterministic kernel and Drizzle backend implemented (versioned org policy storage, server-bound approval store with conditional UPDATE consume, redacted audit events for every transition/denial); remaining work is live PostgreSQL constraint/concurrency verification and API route wiring.
 4. **Durable queue and runner ports** — implement the `@maecp/queue` state machine over PostgreSQL with transactional leases/fencing and a real runner that executes the `@maecp/runner` specs.
 5. **GitHub App auth and sync** — App JWT / installation tokens downscoped per repository, canonical reconciliation, rate-limit handling.
 6. **Self-hosting verification** — clean-checkout Compose run, real DB migration path, real readiness/healthcheck, and a recorded webhook delivery round-trip.
