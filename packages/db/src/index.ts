@@ -987,6 +987,58 @@ export const pluginRegistrations = pgTable("plugin_registrations", {
   );
 
 // ============================================================
+// Policy and Approvals (governance; enforced outside model prompts)
+// ============================================================
+
+/**
+ * Versioned organization policy. Only one version per org may have
+ * `active_slot = 1`; PostgreSQL treats NULL values as distinct, so superseded
+ * versions all hold NULL and remain immutable audit history.
+ */
+export const organizationPolicies = pgTable("organization_policies", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  version: text("version").notNull(),
+  config: jsonb("config").$type<Record<string, unknown>>().notNull(), // validated with PolicyConfigSchema
+  activeSlot: integer("active_slot"), // 1 = active, NULL = superseded
+  activatedBy: uuid("activated_by").references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  activatedAt: timestamp("activated_at"),
+  },
+  (table) => ({
+    organization_policies_orgId_version_idx: uniqueIndex("organization_policies_orgId_version_idx").on(table.orgId, table.version),
+    organization_policies_active_idx: uniqueIndex("organization_policies_active_idx").on(table.orgId, table.activeSlot),
+  }),
+);
+
+/**
+ * Human approval request bound to the exact action, subject, revision, and
+ * policy version. Status transitions are conditional updates so approvals
+ * cannot be replayed or decided concurrently.
+ */
+export const approvalRequests = pgTable("approval_requests", {
+  id: text("id").primaryKey(), // caller-generated stable approval ID (<= 128 chars)
+  orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  action: text("action").notNull(),
+  subjectId: text("subject_id").notNull(),
+  revision: text("revision").notNull(),
+  policyVersion: text("policy_version").notNull(),
+  status: approvalStatusEnum("status").notNull().default("pending"),
+  requestedById: text("requested_by_id").notNull(),
+  requestedByKind: text("requested_by_kind").notNull(),
+  decidedById: text("decided_by_id"),
+  decidedByKind: text("decided_by_kind"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  consumedAt: timestamp("consumed_at"),
+  reason: text("reason"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    approval_requests_status_idx: index("approval_requests_status_idx").on(table.orgId, table.status),
+  }),
+);
+
+// ============================================================
 // End of Schema
 // ============================================================
 
@@ -1047,6 +1099,9 @@ export const schema = {
   integrationChecks,
   // Security
   securityFindings,
+  // Governance
+  organizationPolicies,
+  approvalRequests,
   // Audit
   auditEvents,
   // Infrastructure
@@ -1104,6 +1159,8 @@ export type IntegrationRun = typeof integrationRuns.$inferSelect;
 export type IntegrationRunItem = typeof integrationRunItems.$inferSelect;
 export type IntegrationCheck = typeof integrationChecks.$inferSelect;
 export type SecurityFinding = typeof securityFindings.$inferSelect;
+export type OrganizationPolicy = typeof organizationPolicies.$inferSelect;
+export type ApprovalRequest = typeof approvalRequests.$inferSelect;
 export type AuditEvent = typeof auditEvents.$inferSelect;
 export type WebhookDelivery = typeof webhookDeliveries.$inferSelect;
 export type OutboxEvent = typeof outboxEvents.$inferSelect;

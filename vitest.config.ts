@@ -41,6 +41,10 @@ export default defineConfig({
         replacement: fileURLToPath(new URL("./packages/db/src/webhookStore.ts", import.meta.url)),
       },
       {
+        find: "@maecp/db/governanceStore",
+        replacement: fileURLToPath(new URL("./packages/db/src/governanceStore.ts", import.meta.url)),
+      },
+      {
         find: "@maecp/db",
         replacement: fileURLToPath(new URL("./packages/db/src/index.ts", import.meta.url)),
       },

@@ -15,7 +15,8 @@
       "@maecp/queue": ["packages/queue/src/index.ts"],
       "@maecp/runner": ["packages/runner/src/index.ts"],
       "@maecp/db": ["packages/db/src/index.ts"],
-      "@maecp/db/webhookStore": ["packages/db/src/webhookStore.ts"]
+      "@maecp/db/webhookStore": ["packages/db/src/webhookStore.ts"],
+      "@maecp/db/governanceStore": ["packages/db/src/governanceStore.ts"]
     }
   },
   "include": [
