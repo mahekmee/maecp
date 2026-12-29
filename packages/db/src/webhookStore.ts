@@ -15,7 +15,7 @@ import type {
   WebhookDeliveryStore,
 } from "@maecp/github";
 import { redactSecrets } from "@maecp/crypto";
-import { webhookDeliveries, type Database } from "./index";
+import { repositories, webhookDeliveries, type Database } from "./index";
 
 export type ClaimInput = {
   deliveryId: string;
@@ -73,6 +73,24 @@ export function createWebhookDeliveryStore(backend: WebhookDeliveryBackend): Web
         processedAt: new Date(),
       });
     },
+  };
+}
+
+/**
+ * Resolve the owning tenant from a registered GitHub repository ID.
+ * Returns null when the repository is unknown; callers must fail closed rather
+ * than deriving tenant identity from an untrusted webhook payload.
+ */
+export function createRepositoryOrgResolver(
+  db: NodePgDatabase<Record<string, never>> | Database,
+): (repositoryId: number) => Promise<string | null> {
+  return async (repositoryId) => {
+    const rows = await db
+      .select({ orgId: repositories.orgId })
+      .from(repositories)
+      .where(eq(repositories.githubId, repositoryId))
+      .limit(1);
+    return rows[0]?.orgId ?? null;
   };
 }
 
