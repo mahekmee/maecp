@@ -1,25 +1,26 @@
 # MAECP Roadmap
 
-**Last updated:** 2026-12-28  
+**Last updated:** 2026-12-29  
 **Status:** working registry, not a phase-gate decision. Product scope remains defined in `plan.md`; phase closure requires the gates in `instructions.md` §12.
 
 ## Current state (evidence-based)
 
 | Area | State | Evidence |
 |---|---|---|
-| Workspace install | **Works** (lockfile committed) | `pnpm install --ignore-scripts` succeeded; `pnpm-lock.yaml` generated with pnpm 10.0.0 |
+| Workspace install | **Works** (lockfile committed) | `pnpm install --ignore-scripts` succeeded; `pnpm-lock.yaml` generated with pnpm 10.0.0, updated with `@types/express` and `@maecp/db` workspace links |
 | Agent contract conformance | **Deterministic boundary works** | `packages/agents-core/tests/conformance.test.ts`: 12 passed (in-memory mock only) |
-| Crypto / policy / GitHub webhook boundary / queue / runner spec | **Deterministic boundary works** | `pnpm typecheck` exit 0; `pnpm test` 213 passed across 7 files |
-| Database layer (`packages/db`) | **Blocked** | `packages/db/src/index.ts` contains invalid Drizzle code and exports no `db` client |
-| API routes (`apps/api`) | **Blocked** | Invalid Drizzle usage, missing raw-body parser, broken webhook verification; does not typecheck |
+| Crypto / policy / GitHub webhook boundary / queue / runner spec | **Deterministic boundary works** | `pnpm typecheck` exit 0; `pnpm test` 228 passed across 9 files |
+| Database layer (`packages/db`) | **Schema and store kernel verified; PostgreSQL integration pending** | 53 tables and 18 unique indexes compile under strict TypeScript; lazy `db` client; 7 schema/store-kernel tests pass; no live PostgreSQL instance or migration applied |
+| Webhook route (`apps/api/routes/webhooks.ts`) | **Deterministic boundary works** | Rewired to `@maecp/github`, raw-body capture registered before `express.json()`, Drizzle delivery store/tenant resolver, redacted audit sink; 8 route tests pass with injected doubles |
+| Other API routes (`apps/api`) | **Blocked** | Invalid Drizzle usage, undefined `handleSyncRepo`, broken error-handler `req`; does not typecheck as a whole; pre-existing `tasks.ts` work preserved untouched |
 | Dashboard (`apps/web`) | **Absent** | Directory empty; Compose `web` service cannot build |
-| Docker Compose / self-hosting | **Blocked** | Build contexts, missing `build`/`start` scripts, no healthcheck, stub readiness, no lockfile at earlier inspection (lockfile now exists) |
-| Provider adapters / live GitHub | **Unverified** | No live credentials, no container runtime verification |
+| Docker Compose / self-hosting | **Blocked** | Build contexts, missing `build`/`start` scripts, no healthcheck, stub readiness |
+| Provider adapters / live GitHub / PostgreSQL / Docker | **Unverified** | No live credentials, database instance, or container runtime verification |
 
 ## Next milestones (ordered by dependency)
 
-1. **DB and API baseline** — repair `packages/db` schema/client and make `apps/api` typecheck; preserve the uncommitted `apps/api/routes/tasks.ts` work.
-2. **Webhook route rewiring** — connect `apps/api/routes/webhooks.ts` to `@maecp/github` with a real raw-body parser, `WebhookDeliveryStore`, audit events, and redacted logs.
+1. **Finish API baseline** — make remaining `apps/api` routes and `apps/api/index.ts` typecheck; preserve the uncommitted `apps/api/routes/tasks.ts` work.
+2. **PostgreSQL integration for webhook ingestion** — apply migrations, verify `webhook_deliveries.delivery_id` uniqueness under concurrency, and record a real delivery round-trip including audit event persistence.
 3. **Policy persistence and approvals** — versioned org policy storage, approval store with atomic consume, and audit events for every decision.
 4. **Durable queue and runner ports** — implement the `@maecp/queue` state machine over PostgreSQL with transactional leases/fencing and a real runner that executes the `@maecp/runner` specs.
 5. **GitHub App auth and sync** — App JWT / installation tokens downscoped per repository, canonical reconciliation, rate-limit handling.

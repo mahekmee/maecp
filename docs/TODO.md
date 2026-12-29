@@ -1,20 +1,20 @@
 # TODO — MAECP
 
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 
 Items below are concrete, verifiable follow-ups discovered during inspection and the security-governance-kernel task. Ordering follows `docs/roadmap.md`.
 
 ## P0 — required before any live integration
 
-- [ ] Repair `packages/db/src/index.ts` (missing `numeric` import, invalid `UNIQUE(...)`, `$defaultEnum`, `pgSchema().hasIndex`, forward references, and no exported `db` client). See `docs/tech-debt.md`.
-- [ ] Make `apps/api` typecheck and preserve the pre-existing uncommitted `apps/api/routes/tasks.ts` changes.
-- [ ] Rewire `apps/api/routes/webhooks.ts` to `@maecp/github`: register raw-body capture before JSON parsing, verify HMAC over exact raw bytes, use `WebhookDeliveryStore`, redact errors, emit audit events.
+- [x] Repair `packages/db/src/index.ts` (missing `numeric` import, invalid `UNIQUE(...)`, `$defaultEnum`, forward references, and no exported `db` client). See `docs/tech-debt.md` TD-001.
+- [ ] Make all of `apps/api` typecheck and preserve the pre-existing uncommitted `apps/api/routes/tasks.ts` changes. The webhook route and its tests now typecheck; other routes and `apps/api/index.ts` still do not.
+- [x] Rewire `apps/api/routes/webhooks.ts` to `@maecp/github`: register raw-body capture before JSON parsing, verify HMAC over exact raw bytes, use `WebhookDeliveryStore`, redact errors, emit audit events. Deterministic route tests pass; live PostgreSQL/GitHub round-trip remains blocked.
 - [ ] Align GitHub OAuth variables and callback path (`PUBLIC_BASE_URL` vs `MAECP_BASE_URL`, `/auth/callback` vs `/api/v1/auth/callback`) and stop conflating GitHub App keys with OAuth App credentials. See `docs/articles/self-hosting-github-app-setup.md`.
 - [ ] Wire `loadEnv()` / fail-fast config validation into the API and worker entry points.
 
 ## P1 — durability and isolation
 
-- [ ] Implement `WebhookDeliveryStore` and `WebhookProcessor` against PostgreSQL with a unique delivery-ID constraint and transactional claim/status transitions.
+- [~] `WebhookDeliveryStore` and `WebhookProcessor` against PostgreSQL: pure store kernel + Drizzle backend + audit processor implemented and typechecked; unique delivery-ID claim requires a live PostgreSQL integration test and migration to verify.
 - [ ] Implement `@maecp/queue` transitions over PostgreSQL with conditional updates on status and lease token; add concurrency/expiry integration tests.
 - [ ] Implement a runner port that executes `@maecp/runner` container specs with `shell: false`; verify isolation with hostile README/issue/test fixtures and a real Docker/Podman runtime.
 - [ ] Add versioned org policy storage and an approval store with atomic consume (`status = 'approved'`), bound to action, subject, revision, and policy version.

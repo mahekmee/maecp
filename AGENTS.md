@@ -99,7 +99,7 @@ Every milestone or task handoff must state:
 Canonical package manager: pnpm 10.0.0 (`packageManager` in root `package.json`, one committed `pnpm-lock.yaml`). Run commands from the repository root through pnpm; do not install machine-wide dependencies to make a task pass. Do not invent `build`, `start`, or `compose` commands — they are not working yet (see `docs/roadmap.md` and `docs/TODO.md`).
 
 - `pnpm install --ignore-scripts` — workspace install (verified 2026-12-28).
-- `pnpm typecheck` — strict TypeScript over contracts, agents-core, and the security/governance kernel (`tsconfig.tests.json`).
-- `pnpm test` — deterministic Vitest suites (agents-core conformance and the crypto/policy/github/queue/runner packages).
+- `pnpm typecheck` — strict TypeScript over contracts, agents-core, the security/governance kernel, `@maecp/db` schema/store, and the GitHub webhook route (`tsconfig.tests.json`).
+- `pnpm test` — deterministic Vitest suites (agents-core conformance and the crypto/policy/github/queue/runner/db packages plus the webhook route).
 
 These commands verify pure-domain and mock-conformance boundaries only; they do not prove live GitHub, database, or container-runtime behavior.
