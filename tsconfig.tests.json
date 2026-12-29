@@ -13,7 +13,9 @@
       "@maecp/policy": ["packages/policy/src/index.ts"],
       "@maecp/github": ["packages/github/src/index.ts"],
       "@maecp/queue": ["packages/queue/src/index.ts"],
-      "@maecp/runner": ["packages/runner/src/index.ts"]
+      "@maecp/runner": ["packages/runner/src/index.ts"],
+      "@maecp/db": ["packages/db/src/index.ts"],
+      "@maecp/db/webhookStore": ["packages/db/src/webhookStore.ts"]
     }
   },
   "include": [
@@ -29,6 +31,8 @@
     "packages/queue/src",
     "packages/queue/tests",
     "packages/runner/src",
-    "packages/runner/tests"
+    "packages/runner/tests",
+    "packages/db/src",
+    "packages/db/tests"
   ]
 }

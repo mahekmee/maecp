@@ -7,15 +7,16 @@
     "apps/*"
   ],
   "scripts": {
-    "test": "vitest run --config ./vitest.config.ts packages/agents-core/tests/conformance.test.ts packages/crypto/tests packages/policy/tests packages/github/tests packages/queue/tests packages/runner/tests",
+    "test": "vitest run --config ./vitest.config.ts packages/agents-core/tests/conformance.test.ts packages/crypto/tests packages/policy/tests packages/github/tests packages/queue/tests packages/runner/tests packages/db/tests",
     "typecheck": "tsc -p tsconfig.tests.json --noEmit"
   },
   "dependencies": {
-    "zod": "^3.22.0",
+    "bcryptjs": "^2.4.3",
     "jsonwebtoken": "^9.0.2",
-    "bcryptjs": "^2.4.3"
+    "zod": "^3.22.0"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^20.11.0",
     "typescript": "^5.4.0",
     "vitest": "^1.6.0"

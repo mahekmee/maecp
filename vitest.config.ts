@@ -36,6 +36,14 @@ export default defineConfig({
         find: "@maecp/runner",
         replacement: fileURLToPath(new URL("./packages/runner/src/index.ts", import.meta.url)),
       },
+      {
+        find: "@maecp/db/webhookStore",
+        replacement: fileURLToPath(new URL("./packages/db/src/webhookStore.ts", import.meta.url)),
+      },
+      {
+        find: "@maecp/db",
+        replacement: fileURLToPath(new URL("./packages/db/src/index.ts", import.meta.url)),
+      },
     ],
   },
 });
