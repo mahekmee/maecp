@@ -33,6 +33,8 @@
     "packages/runner/src",
     "packages/runner/tests",
     "packages/db/src",
-    "packages/db/tests"
+    "packages/db/tests",
+    "apps/api/routes/webhooks.ts",
+    "apps/api/tests"
   ]
 }

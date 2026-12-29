@@ -26,7 +26,7 @@ import { handleStartIntegrationRun, handleCheckIntegrationConflicts, handleCance
 import { handleGetSecurityFindings, handleCreateSecurityFinding, handleReviewActions, handleReviewDockerfile, handleSanitizeContent } from "./routes/security";
 import { handleGetRepositoryContext, handleCreateMemoryEntry, handleSearchMemoryEntries } from "./routes/memory";
 import { handleCreateUsageRecord, handleGetUsageSummary, handleGenerateAgentComparison, handleCheckBudget } from "./routes/cost";
-import { handleGitHubWebhook } from "./routes/webhooks";
+import { captureRawWebhookBody, handleGitHubWebhook } from "./routes/webhooks";
 import { handleSignin, handleCallback, handleRefresh, handleRevoke, handleListOrgs, handleGetOrg, handleListRepos, handleGetRepo, handleListAgentInstances, handleRegisterAgentInstance } from "./routes/auth";
 import { z } from "zod";
 
@@ -55,14 +55,21 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key", "Correlation-Id"],
 }));
 
-// Rate limiting – prevent abuse of API endpoints
+// Rate limiting – prevent abuse of API endpoints.
+// GitHub webhooks are authenticated by HMAC and deduplicated by delivery ID;
+// generic per-IP API limits would drop legitimate GitHub deliveries.
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // limit each IP to 100 requests per windowMs
   standardHeaders: true, // Return rate limit info in `RateLimit-*` headers
   legacyHeaders: false, // Disable the X-RateLimit-* headers
+  skip: (req) => req.originalUrl.split("?")[0] === "/api/webhooks/github",
 });
 app.use("/api/", limiter);
+
+// Capture exact raw webhook bytes BEFORE express.json() so HMAC-SHA256
+// verification hashes the body GitHub signed, not a re-serialized object.
+app.use("/api/webhooks/github", express.raw({ type: () => true, limit: "1mb" }), captureRawWebhookBody);
 
 // Body parsing – limit to 10MB for PR diffs and large task payloads
 app.use(express.json({ limit: "10mb" }));

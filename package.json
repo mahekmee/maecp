@@ -7,7 +7,7 @@
     "apps/*"
   ],
   "scripts": {
-    "test": "vitest run --config ./vitest.config.ts packages/agents-core/tests/conformance.test.ts packages/crypto/tests packages/policy/tests packages/github/tests packages/queue/tests packages/runner/tests packages/db/tests",
+    "test": "vitest run --config ./vitest.config.ts packages/agents-core/tests/conformance.test.ts packages/crypto/tests packages/policy/tests packages/github/tests packages/queue/tests packages/runner/tests packages/db/tests apps/api/tests",
     "typecheck": "tsc -p tsconfig.tests.json --noEmit"
   },
   "dependencies": {
