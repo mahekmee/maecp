@@ -11,11 +11,10 @@
  */
 
 import "dotenv/config";
-import express from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 import helmet from "helmet";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
-import { ApolloServer } from "apollo-server-express";
 
 // Import route handlers
 import { handleMeta } from "./routes/meta";
@@ -27,7 +26,7 @@ import { handleGetSecurityFindings, handleCreateSecurityFinding, handleReviewAct
 import { handleGetRepositoryContext, handleCreateMemoryEntry, handleSearchMemoryEntries } from "./routes/memory";
 import { handleCreateUsageRecord, handleGetUsageSummary, handleGenerateAgentComparison, handleCheckBudget } from "./routes/cost";
 import { captureRawWebhookBody, handleGitHubWebhook } from "./routes/webhooks";
-import { handleSignin, handleCallback, handleRefresh, handleRevoke, handleListOrgs, handleGetOrg, handleListRepos, handleGetRepo, handleListAgentInstances, handleRegisterAgentInstance } from "./routes/auth";
+import { handleSignin, handleCallback, handleRefresh, handleRevoke, handleListOrgs, handleGetOrg, handleListRepos, handleGetRepo, handleListAgentInstances, handleRegisterAgentInstance, handleSyncRepo } from "./routes/auth";
 import { z } from "zod";
 
 // ============================================================
@@ -79,18 +78,14 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 // Correlation ID Middleware
 // ============================================================
 
-interface CorrelateRequest extends Request {
+interface CorrelatedRequest extends Request {
   correlationId?: string;
 }
 
-app.use((req: CorrelateRequest, _res, next) => {
-  const id = req.headers["correlation-id"] as string | undefined;
-  req.correlationId = id;
-  // Generate one if missing (for internal requests)
-  if (!id) {
-    // Simple UUID-like generation; in production use a proper UUID v4
-    req.correlationId = `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-  }
+app.use((req: CorrelatedRequest, _res: Response, next: NextFunction) => {
+  const id = req.headers["correlation-id"];
+  const headerId = Array.isArray(id) ? id[0] : id;
+  req.correlationId = headerId || `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   next();
 });
 
@@ -99,10 +94,10 @@ app.use((req: CorrelateRequest, _res, next) => {
 // ============================================================
 
 // Meta endpoint (capabilities, version, feature flags)
-app.get("/api/v1/meta", async (req, res) => {
+app.get("/api/v1/meta", async (req: CorrelatedRequest, res: Response) => {
   const result = await handleMeta(req.correlationId || "");
   return res.json(result);
-}
+});
 
 // Health endpoints – must be outside /api/ prefix for some orchestrator checks
 app.get("/health/live", handleLive);
@@ -190,26 +185,35 @@ app.post("/api/v1/budgets", (req, res) => {
 // 404 Handler
 // ============================================================
 
-app.use(_req => res.status(404).json({
-  error: {
-    code: "not_found",
-    message: "Endpoint not found",
-    correlationId: _req.correlationId,
-  },
-}));
+app.use((req: CorrelatedRequest, res: Response) => {
+  return res.status(404).json({
+    error: {
+      code: "not_found",
+      message: "Endpoint not found",
+      correlationId: req.correlationId,
+    },
+  });
+});
 
 // ============================================================
 // Global Error Handler
 // ============================================================
 
-app.use((err: any, _req: Request, res: Response, _next: any) => {
+app.use((err: unknown, req: CorrelatedRequest, res: Response, _next: NextFunction) => {
   console.error("[API] Unhandled error:", err);
-  const status = err.status || 500;
+  const status =
+    typeof err === "object" && err !== null && "status" in err && typeof (err as { status?: unknown }).status === "number"
+      ? ((err as { status: number }).status)
+      : 500;
+  const code =
+    typeof err === "object" && err !== null && "code" in err && typeof (err as { code?: unknown }).code === "string"
+      ? ((err as { code: string }).code)
+      : "internal_error";
+  const message = err instanceof Error ? err.message : "Internal server error";
   return res.status(status).json({
     error: {
-      code: err.code || "internal_error",
-      message: err.message || "Internal server error",
-      details: err.details || {},
+      code,
+      message,
       correlationId: req.correlationId,
     },
   });
@@ -233,8 +237,10 @@ export function startServer(): Promise<{ app: typeof app; server: any }> {
 export { app };
 
 // Allow manual startup: `node apps/api/index.js`
-if (require.main === module) {
-  startServer().then(({ server }) => {
+declare const require: undefined | { main?: unknown };
+declare const module: undefined | unknown;
+if (typeof require !== "undefined" && require.main === module) {
+  void startServer().then(() => {
     console.log(`[API] Server started on port ${port}`);
   });
 }

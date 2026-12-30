@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "test": "vitest run --config ./vitest.config.ts packages/agents-core/tests/conformance.test.ts packages/crypto/tests packages/policy/tests packages/github/tests packages/queue/tests packages/runner/tests packages/db/tests apps/api/tests",
-    "typecheck": "tsc -p tsconfig.tests.json --noEmit"
+    "typecheck": "tsc -p tsconfig.tests.json --noEmit && tsc -p tsconfig.api.json --noEmit"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

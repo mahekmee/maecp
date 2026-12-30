@@ -1,0 +1,23 @@
+﻿{
+  "extends": "./tsconfig.tests.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "rootDir": ".",
+    "baseUrl": "."
+  },
+  "include": [
+    "apps/api/routes/auth.ts",
+    "apps/api/routes/conflicts.ts",
+    "apps/api/routes/cost.ts",
+    "apps/api/routes/health.ts",
+    "apps/api/routes/integration.ts",
+    "apps/api/routes/memory.ts",
+    "apps/api/routes/meta.ts",
+    "apps/api/routes/security.ts",
+    "apps/api/routes/webhooks.ts",
+    "apps/api/tests",
+    "apps/api/types/external.d.ts"
+  ],
+  "exclude": ["apps/api/routes/tasks.ts"]
+}
