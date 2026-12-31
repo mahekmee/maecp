@@ -1,0 +1,121 @@
+/* MAECP design tokens — editorial minimalism.
+   Restrained palette, deliberate spacing scale, crisp typography. */
+
+:root {
+  /* Surfaces */
+  --paper: #fbfbf9;
+  --surface: #ffffff;
+  --surface-subtle: #f4f5f2;
+  --surface-code: #f7f8f6;
+  --ink: #121518;
+  --ink-2: #48525c;
+  --ink-3: #78838e;
+  --line: #e3e6e2;
+  --line-strong: #cbd1cb;
+  --line-ink: #121518;
+
+  /* Accent: used only for active state, links, and one signal dot */
+  --accent: #1f5c49;
+  --accent-soft: #eaf2ee;
+  --accent-line: #c7ded4;
+
+  /* Status — muted, functional, never decorative */
+  --verified: #1f5c49;
+  --verified-bg: #edf5f0;
+  --partial: #8a5a12;
+  --partial-bg: #faf3e6;
+  --blocked: #9a3d3d;
+  --blocked-bg: #faf0f0;
+  --neutral: #5a646e;
+  --neutral-bg: #f1f3f1;
+
+  /* Type */
+  --font-sans: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Type scale */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-md: 17px;
+  --text-lg: 20px;
+  --text-xl: 26px;
+  --text-2xl: 34px;
+  --text-3xl: 46px;
+  --text-hero: clamp(46px, 6.2vw, 80px);
+
+  /* Spacing scale (4px base) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+
+  /* Geometry */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --max-site: 1180px;
+  --max-prose: 70ch;
+  --header-h: 60px;
+
+  /* Motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur: 160ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--accent); }
+button { font: inherit; color: inherit; }
+img, svg { max-width: 100%; }
+code, pre, kbd, .mono { font-family: var(--font-mono); }
+h1, h2, h3, h4, p, ul, ol, dl, dd { margin-top: 0; }
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.14; }
+h1 { font-size: var(--text-3xl); }
+h2 { font-size: var(--text-2xl); }
+h3 { font-size: var(--text-lg); letter-spacing: -0.02em; }
+::selection { background: var(--accent-soft); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+.wrap { max-width: var(--max-site); margin: 0 auto; padding: 0 var(--sp-8); }
+.muted { color: var(--ink-2); }
+.dim { color: var(--ink-3); }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.divider { border: 0; border-top: 1px solid var(--line); margin: 0; }
+
+@media (max-width: 720px) {
+  .wrap { padding: 0 var(--sp-5); }
+  h1 { font-size: 34px; }
+  h2 { font-size: 27px; }
+  h3 { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

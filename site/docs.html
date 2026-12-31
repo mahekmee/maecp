@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="MAECP documentation: guides, concepts, API boundaries, and verification evidence for the self-hosted multi-agent engineering control plane." />
+  <title>Documentation — MAECP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/tokens.css" />
+  <link rel="stylesheet" href="./assets/components.css" />
+  <link rel="stylesheet" href="./assets/docs.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span>MAECP</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html#how">How it works</a>
+        <a href="./index.html#safety">Safety</a>
+        <a href="./index.html#install">Install</a>
+        <a href="./docs.html" aria-current="page">Docs</a>
+        <a href="./index.html#status">Status</a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn quiet" id="open-search" type="button" aria-label="Search documentation">Search <kbd style="margin-left:6px">⌘K</kbd></button>
+        <button class="menu-toggle" id="mobile-docs-toggle" type="button" aria-label="Open documentation navigation">Contents</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="docs-sidebar-backdrop" id="docs-sidebar-backdrop"></div>
+  <div class="docs-shell">
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-top">
+        <span class="sidebar-label">Documentation</span>
+        <span class="pill partial" title="Pre-release evidence snapshot">Phase 0</span>
+      </div>
+      <button class="sidebar-search" id="sidebar-search" type="button">
+        <span>Search docs…</span><kbd>Ctrl K</kbd>
+      </button>
+      <nav id="docs-nav"></nav>
+      <div class="sidebar-foot">
+        Snapshot: 2026-12-31<br />
+        Deterministic kernels verified.<br />
+        Live integrations unverified.<br />
+        <a href="./index.html#status" style="color:var(--accent)">View status →</a>
+      </div>
+    </aside>
+
+    <main class="docs-main">
+      <div class="docs-inner">
+        <div class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb"></div>
+        <div id="doc-content"></div>
+        <div id="toc" style="display:none"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="search-backdrop" id="search-backdrop" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-dialog">
+      <div class="search-input-row">
+        <span class="eyebrow" style="color:var(--accent)">Search</span>
+        <input id="search-input" type="search" autocomplete="off" placeholder="Search guides, concepts, API…" aria-label="Search documentation" />
+        <kbd>Esc</kbd>
+      </div>
+      <div class="search-results" id="search-results"></div>
+      <div class="search-foot"><span>↑↓ to navigate</span><span>↵ to open</span><span>Phase 0 docs snapshot</span></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-bottom" style="margin-top:0;padding-top:0;border-top:0">
+        <span>MAECP Documentation · Evidence-based, pre-release</span>
+        <span>Agents propose. Policy decides. Humans approve. MAECP executes.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/docs-helpers.js"></script>
+  <script src="./assets/docs-content-foundations.js"></script>
+  <script src="./assets/docs-content-concepts.js"></script>
+  <script src="./assets/docs-content-reference.js"></script>
+  <script src="./assets/docs.js"></script>
+</body>
+</html>
