@@ -22,7 +22,7 @@
 
 1. **Finish API baseline** — **partially done**: non-`tasks` routes + API tests typecheck via `tsconfig.api.json`; `index.ts` fixed but excluded until unowned `tasks.ts` is repaired; stubbed routes still need real tenant-scoped implementations.
 2. **PostgreSQL integration for webhook ingestion** — apply migrations, verify `webhook_deliveries.delivery_id` uniqueness under concurrency, and record a real delivery round-trip including audit event persistence.
-3. **Policy persistence and approvals** — deterministic kernel and Drizzle backend implemented (versioned org policy storage, server-bound approval store with conditional UPDATE consume, redacted audit events for every transition/denial); remaining work is live PostgreSQL constraint/concurrency verification and API route wiring.
+3. **Policy persistence and approvals** — deterministic kernel, Drizzle backend, and unmounted auth-injected governance HTTP route module implemented/tested; remaining work is live PostgreSQL constraint/concurrency verification and mounted authenticated API wiring.
 4. **Durable queue and runner ports** — implement the `@maecp/queue` state machine over PostgreSQL with transactional leases/fencing and a real runner that executes the `@maecp/runner` specs.
 5. **GitHub App auth and sync** — App JWT / installation tokens downscoped per repository, canonical reconciliation, rate-limit handling.
 6. **Self-hosting verification** — clean-checkout Compose run, real DB migration path, real readiness/healthcheck, and a recorded webhook delivery round-trip.

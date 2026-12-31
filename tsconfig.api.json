@@ -10,6 +10,7 @@
     "apps/api/routes/auth.ts",
     "apps/api/routes/conflicts.ts",
     "apps/api/routes/cost.ts",
+    "apps/api/routes/governance.ts",
     "apps/api/routes/health.ts",
     "apps/api/routes/integration.ts",
     "apps/api/routes/memory.ts",
