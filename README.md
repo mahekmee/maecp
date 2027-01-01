@@ -92,7 +92,8 @@ Do not use real credentials in commits. Use local `.env` files only as local ope
 
 ## Docs
 
-- [Docs landing](./docs/README.md)
+- [Static site / docs UI](./site/README.md) (`site/index.html`, `site/docs.html` - static, no live backend)
+- [Docs landing (source)](./docs/README.md)
 - [Roadmap](./docs/roadmap.md)
 - [TODO](./docs/TODO.md)
 - [Tech debt](./docs/tech-debt.md)
