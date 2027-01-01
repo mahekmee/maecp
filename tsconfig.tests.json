@@ -1,0 +1,41 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "rootDir": ".",
+    "baseUrl": ".",
+    "types": ["node"],
+    "paths": {
+      "@maecp/contracts": ["packages/contracts/src/index.ts"],
+      "@maecp/agents-core": ["packages/agents-core/src/index.ts"],
+      "@maecp/crypto": ["packages/crypto/src/index.ts"],
+      "@maecp/policy": ["packages/policy/src/index.ts"],
+      "@maecp/github": ["packages/github/src/index.ts"],
+      "@maecp/queue": ["packages/queue/src/index.ts"],
+      "@maecp/runner": ["packages/runner/src/index.ts"],
+      "@maecp/db": ["packages/db/src/index.ts"],
+      "@maecp/db/webhookStore": ["packages/db/src/webhookStore.ts"],
+      "@maecp/db/governanceStore": ["packages/db/src/governanceStore.ts"]
+    }
+  },
+  "include": [
+    "packages/contracts/src",
+    "packages/agents-core/src",
+    "packages/agents-core/tests",
+    "packages/crypto/src",
+    "packages/crypto/tests",
+    "packages/policy/src",
+    "packages/policy/tests",
+    "packages/github/src",
+    "packages/github/tests",
+    "packages/queue/src",
+    "packages/queue/tests",
+    "packages/runner/src",
+    "packages/runner/tests",
+    "packages/db/src",
+    "packages/db/tests",
+    "apps/api/routes/webhooks.ts",
+    "apps/api/tests"
+  ]
+}

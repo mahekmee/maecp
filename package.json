@@ -5,5 +5,20 @@
   "workspaces": [
     "packages/*",
     "apps/*"
-  ]
+  ],
+  "scripts": {
+    "test": "vitest run --config ./vitest.config.ts packages/agents-core/tests/conformance.test.ts packages/crypto/tests packages/policy/tests packages/github/tests packages/queue/tests packages/runner/tests packages/db/tests apps/api/tests",
+    "typecheck": "tsc -p tsconfig.tests.json --noEmit && tsc -p tsconfig.api.json --noEmit"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^20.11.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
 }

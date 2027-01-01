@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@maecp/crypto": ["../crypto/src/index.ts"],
+      "@maecp/policy": ["../policy/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

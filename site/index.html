@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="MAECP is a self-hosted control plane for AI coding agents. Policy decides. Humans approve. Every action is auditable." />
+  <title>MAECP — Control plane for AI coding agents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/tokens.css" />
+  <link rel="stylesheet" href="./assets/components.css" />
+  <link rel="stylesheet" href="./assets/site.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span>MAECP</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#how">How it works</a>
+        <a href="#safety">Safety</a>
+        <a href="#install">Install</a>
+        <a href="./docs.html">Docs</a>
+        <a href="#status">Status</a>
+      </nav>
+      <div class="header-actions">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu">Menu</button>
+        <a class="btn quiet" href="./docs.html">Documentation</a>
+        <a class="btn primary" href="#install">Install</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-eyebrow"><span class="rule"></span><span class="eyebrow">Self-hosted control plane</span></div>
+        <h1>Govern the agents that <em>ship code.</em></h1>
+        <p class="hero-lede">MAECP coordinates multiple AI coding agents across GitHub repositories with code-enforced policy, human approvals, and redacted audit trails. Not a coding agent. Not tied to one provider.</p>
+        <p class="hero-motto">Agents propose. Policy decides. Humans approve. MAECP executes.</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#install">Install locally</a>
+          <a class="btn" href="./docs.html">Read the docs</a>
+          <a class="text-link" href="#how">See how it works →</a>
+        </div>
+        <div class="hero-evidence">
+          <span><strong>Verified locally</strong> — typecheck exit 0, 246 tests / 12 files</span>
+          <span><strong>Not claimed</strong> — live Postgres, GitHub, Docker unverified</span>
+          <span><strong>License</strong> — open source, self-hosted</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product preview -->
+    <section class="preview-section">
+      <div class="wrap">
+        <div class="preview-shell" aria-label="MAECP control room concept">
+          <div class="preview-top">
+            <span><span class="crumb">maecp</span> / control-room · acme-org</span>
+            <span class="pill neutral">UI concept — no live backend</span>
+          </div>
+          <div class="preview-body">
+            <aside class="preview-side" id="preview-side">
+              <div class="preview-side-label">Workspace</div>
+              <div class="preview-nav active" data-preview="runs" role="button" tabindex="0" aria-pressed="true">Runs <span class="count">3</span></div>
+              <div class="preview-nav" data-preview="approval" role="button" tabindex="0" aria-pressed="false">Approval gate <span class="count">1</span></div>
+              <div class="preview-nav" data-preview="audit" role="button" tabindex="0" aria-pressed="false">Audit trail <span class="count">4</span></div>
+              <div class="preview-side-label">Policy</div>
+              <div class="preview-nav" data-preview="policy" role="button" tabindex="0" aria-pressed="false">Active policy <span class="count">v1</span></div>
+            </aside>
+            <div class="preview-main">
+              <div class="tab-panel active" id="pv-runs">
+                <div class="preview-head">
+                  <div><h3>Runs</h3><p>Every run is scoped to a tenant, repository, revision, and policy version.</p></div>
+                  <span class="pill verified">Policy kernel verified</span>
+                </div>
+                <div class="preview-row"><div><div class="preview-row-title">Fix OAuth redirect after login</div><div class="preview-row-sub">acme/web · rev abc123 · policy 2026-12-01</div></div><span class="pill partial">Awaiting approval</span></div>
+                <div class="preview-row"><div><div class="preview-row-title">Rate-limit incoming webhooks</div><div class="preview-row-sub">acme/api · rev def456 · policy 2026-12-01</div></div><span class="pill neutral">Agent proposal</span></div>
+                <div class="preview-row"><div><div class="preview-row-title">Add billing page</div><div class="preview-row-sub">acme/web · rev 789ghi · policy 2026-12-01</div></div><span class="pill blocked">Denied by policy</span></div>
+              </div>
+              <div class="tab-panel" id="pv-approval">
+                <div class="preview-head">
+                  <div><h3>Approval gate</h3><p>Exact binding. Separation of duties. Atomic single-use consume.</p></div>
+                  <span class="pill verified">Governance kernel verified</span>
+                </div>
+                <div class="preview-gate">
+                  <div class="gate-label">Requires human decision</div>
+                  <dl class="preview-kv">
+                    <dt>Action</dt><dd><code class="inline-code">github.pr.create</code></dd>
+                    <dt>Subject</dt><dd>acme/web</dd>
+                    <dt>Revision</dt><dd><code class="inline-code">abc123</code></dd>
+                    <dt>Policy version</dt><dd>2026-12-01</dd>
+                    <dt>Requested by</dt><dd>agent-worker-04 <span class="dim">(untrusted)</span></dd>
+                    <dt>Constraint</dt><dd>Requester cannot self-approve. Human admin/owner only.</dd>
+                  </dl>
+                  <button class="btn sm" type="button" disabled title="Approval UI not built">Approve <span class="dim">(UI not built)</span></button>
+                </div>
+              </div>
+              <div class="tab-panel" id="pv-audit">
+                <div class="preview-head">
+                  <div><h3>Audit trail</h3><p>Security-relevant transitions. Secrets and tokens redacted before storage.</p></div>
+                  <span class="pill verified">Redaction verified</span>
+                </div>
+                <div class="preview-timeline"><ul>
+                  <li><div class="preview-row-title">Approval requested</div><div class="preview-row-sub">github.pr.create · agent-worker-04 · rev abc123 · policy 2026-12-01</div></li>
+                  <li><div class="preview-row-title">Policy evaluated → require approval</div><div class="preview-row-sub">default-deny · tenant acme-org · no bypass path</div></li>
+                  <li><div class="preview-row-title">Webhook verified</div><div class="preview-row-sub">HMAC + raw body + dedupe · tenant resolved from repo mapping</div></li>
+                  <li><div class="preview-row-title">Sensitive fields redacted</div><div class="preview-row-sub">[REDACTED] · no secret/token written to audit payload</div></li>
+                </ul></div>
+              </div>
+              <div class="tab-panel" id="pv-policy">
+                <div class="preview-head">
+                  <div><h3>Active policy</h3><p>Versioned per organization. Activated only by a human admin/owner.</p></div>
+                  <span class="pill verified">Policy engine verified</span>
+                </div>
+                <dl class="preview-kv">
+                  <dt>Version</dt><dd>2026-12-01 <span class="dim">(illustrative)</span></dd>
+                  <dt>Autonomy</dt><dd>Default deny; explicit approvals required for risky actions</dd>
+                  <dt>Tenant scope</dt><dd>Org-scoped stores; no payload-derived tenant trust</dd>
+                  <dt>Agents</dt><dd>Untrusted workers; no ambient GitHub write credentials</dd>
+                  <dt>GitHub protections</dt><dd>Never bypassed by MAECP</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="preview-foot">
+            <span>Concept preview. Illustrative data. No live API, database, or agent execution.</span>
+            <a class="text-link" href="#status">See real status →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ecosystem -->
+    <div class="ecosystem">
+      <div class="wrap">
+        <div class="ecosystem-grid">
+          <span class="eyebrow" style="margin-right:12px">Works with</span>
+          <span class="eco-item"><span class="mark"></span>GitHub App</span>
+          <span class="eco-item"><span class="mark"></span>PostgreSQL</span>
+          <span class="eco-item"><span class="mark"></span>Docker / Podman</span>
+          <span class="eco-item"><span class="mark"></span>Provider-agnostic agents</span>
+          <span class="eco-item is-muted"><span class="mark"></span>Web dashboard <span class="dim">(not built)</span></span>
+          <span class="eco-item is-muted"><span class="mark"></span>CLI <span class="dim">(not built)</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <section class="section" id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="num">01 / How it works</span>
+            <h2>Assign work.<br />Govern the outcome.</h2>
+          </div>
+          <p>Three stages. The trust boundary is explicit: agents propose, code evaluates, humans decide, MAECP executes controlled actions.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="step-no">01</span>
+            <h3>Assign a scoped task</h3>
+            <p>Bind work to a tenant, repository, revision, and allowed scope. Policy evaluates every action before it runs.</p>
+            <div class="step-meta"><span class="pill partial">Partial</span> <span class="dim" style="margin-left:8px">task intake not mounted</span></div>
+          </div>
+          <div class="step">
+            <span class="step-no">02</span>
+            <h3>Run in isolation</h3>
+            <p>An untrusted agent works in a leased, hardened workspace. No ambient GitHub write credentials. Every transition is fenced and auditable.</p>
+            <div class="step-meta"><span class="pill verified">Specs verified</span> <span class="dim" style="margin-left:8px">runtime unverified</span></div>
+          </div>
+          <div class="step">
+            <span class="step-no">03</span>
+            <h3>Review and approve</h3>
+            <p>Inspect diff, checks, and redacted audit. Approval binds the exact action, subject, revision, and policy version before a controlled GitHub action.</p>
+            <div class="step-meta"><span class="pill verified">Kernel verified</span> <span class="dim" style="margin-left:8px">API wiring blocked</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section" id="architecture">
+      <div class="wrap">
+        <div class="split">
+          <div>
+            <span class="eyebrow" style="display:block;margin-bottom:12px;color:var(--accent)">Architecture</span>
+            <h2>A control plane, not an agent.</h2>
+            <p class="muted" style="margin:20px 0 24px;max-width:48ch">MAECP sits between GitHub and untrusted coding agents. It verifies webhooks, evaluates policy, stores approvals, leases work, and records audit — without depending on any single provider.</p>
+            <a class="text-link" href="./docs.html#/how-it-works">Read the architecture docs →</a>
+          </div>
+          <pre class="diagram"><b>GitHub</b> webhooks / API
+    │  HMAC + raw body + dedupe            <span class="v">verified</span>
+    ▼
+<b>Control plane</b>  (API)
+    ├─ default-deny policy                  <span class="v">verified</span>
+    ├─ human approval gate                  <span class="v">verified</span>
+    ├─ redacted audit events                <span class="v">verified</span>
+    │
+    ├──────────────┐
+    ▼              ▼
+<b>PostgreSQL</b>     <b>Queue / lease</b>
+store kernels   state machine               <span class="v">verified</span>
+    │              │
+    └──────┬───────┘
+           ▼
+    <b>Runner / isolated workspace</b>             <span class="dim">spec only</span>
+           │
+     untrusted agent
+           │
+           ▼
+    <b>GitHub</b> PR / checks                      <span class="dim">target</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety -->
+    <section class="section" id="safety">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="num">02 / Safety model</span>
+            <h2>Enforced in code.<br />Not in prompts.</h2>
+          </div>
+          <p>Every risky boundary is deterministic: default deny, exact approval binding, atomic consume, tenant isolation, redacted audit.</p>
+        </div>
+        <div class="principles">
+          <div class="principle"><span class="principle-no">01</span><div><h3>Default deny</h3><p>Unknown or out-of-scope actions fail closed. Policy is evaluated by code outside the model.</p></div><span class="pill verified">Verified</span></div>
+          <div class="principle"><span class="principle-no">02</span><div><h3>Exact human approval</h3><p>Approvals bind action, subject, revision, and policy version. No blanket grants.</p></div><span class="pill verified">Verified</span></div>
+          <div class="principle"><span class="principle-no">03</span><div><h3>Separation of duties</h3><p>Requesters cannot decide their own approvals. Only human admins/owners decide. Consume is atomic and single-use.</p></div><span class="pill verified">Verified</span></div>
+          <div class="principle"><span class="principle-no">04</span><div><h3>Tenant isolation</h3><p>Org-scoped stores. Webhook tenant identity comes from trusted repository mapping, never payload fields.</p></div><span class="pill verified">Verified</span></div>
+          <div class="principle"><span class="principle-no">05</span><div><h3>Untrusted agents</h3><p>Provider-agnostic workers behind explicit contracts. No ambient GitHub write credentials. No auto-merge or deploy path.</p></div><span class="pill verified">Kernel verified</span></div>
+          <div class="principle"><span class="principle-no">06</span><div><h3>Redacted audit</h3><p>Security-relevant events are recorded with secrets and tokens stripped before storage or logs.</p></div><span class="pill verified">Verified</span></div>
+        </div>
+        <p style="margin-top:24px"><a class="text-link" href="./docs.html#/trust-boundaries">Read trust boundaries →</a></p>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section class="section" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="num">03 / Install</span>
+            <h2>Start with what’s real.</h2>
+          </div>
+          <p>Verify the deterministic kernels locally today. Self-hosting against real infrastructure is documented, but not yet end-to-end verified.</p>
+        </div>
+        <div class="install-grid">
+          <div>
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="local" type="button">Local verification <span class="pill verified">verified</span></button>
+              <button class="tab" data-tab="selfhost" type="button">Self-host <span class="pill blocked">blocked</span></button>
+            </div>
+            <div class="tab-panel active" id="tab-local">
+              <div class="code-block">
+                <div class="code-head"><span>terminal</span><button class="copy-btn" type="button" data-copy="install-local">Copy</button></div>
+                <pre id="install-local"><code>git clone &lt;your-maecp-repo&gt; maecp
+cd maecp
+pnpm install --ignore-scripts
+
+pnpm typecheck
+pnpm test</code></pre>
+              </div>
+              <div class="callout verified"><span class="callout-label">Expected result</span><p><strong>Typecheck exit 0.</strong> 246 tests pass across 12 files. This verifies deterministic kernels with injected doubles — no database, GitHub credentials, or Docker required.</p></div>
+            </div>
+            <div class="tab-panel" id="tab-selfhost">
+              <div class="code-block">
+                <div class="code-head"><span>self-host (guidance only)</span></div>
+                <pre><code># NOT VERIFIED END-TO-END
+# Read docs before attempting: docs.html#/self-hosting
+
+# 1. Configure local .env (never commit real credentials)
+cp .env.example .env
+
+# 2. Known blockers before this works:
+#    - apps/api/routes/tasks.ts blocks composition root
+#    - Compose build contexts + root build/start scripts
+#    - API healthcheck + DB readiness
+#    - PostgreSQL migrations not applied
+#    - No real GitHub App / Docker round-trip recorded</code></pre>
+              </div>
+              <div class="callout warning"><span class="callout-label">Blocked</span><p><strong>Do not treat this as a working install recipe.</strong> Follow the <a href="./docs.html#/self-hosting" style="color:var(--accent);text-decoration:underline">self-hosting guide</a> for exact blockers and operator requirements.</p></div>
+            </div>
+          </div>
+          <div class="install-aside">
+            <p class="eyebrow" style="margin-bottom:12px;color:var(--accent)">What you get</p>
+            <h3>Verified today</h3>
+            <ul>
+              <li>Policy engine (default deny, path scope, sensitive paths)</li>
+              <li>Approval kernel (exact binding, SoD, atomic consume)</li>
+              <li>Webhook HMAC verification + dedupe kernel</li>
+              <li>Queue/lease state machine spec</li>
+              <li>Runner container spec + env scrubbing</li>
+              <li>Drizzle schema/store kernels + drafted migration</li>
+            </ul>
+            <p style="margin-top:20px"><a class="text-link" href="./docs.html#/quickstart">Quickstart guide →</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status -->
+    <section class="section" id="status">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="num">04 / Status</span>
+            <h2>Proof, not promises.</h2>
+          </div>
+          <p>Evidence snapshot from local runs (2026-12-31). Every claim is labeled by verification level.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="status-table">
+            <thead><tr><th>Area</th><th>Status</th><th>Evidence / limitation</th></tr></thead>
+            <tbody>
+              <tr><td>Policy, crypto, webhook, queue, runner kernels</td><td><span class="pill verified">Verified</span></td><td>Deterministic tests pass locally with injected doubles.</td></tr>
+              <tr><td>DB schema + governance/webhook stores</td><td><span class="pill verified">Verified</span></td><td>Kernels tested; Drizzle adapters typechecked, not live-verified.</td></tr>
+              <tr><td>Governance HTTP boundary</td><td><span class="pill partial">Partial</span></td><td>Auth-injected, tested, not mounted; blocked by unowned <code class="inline-code">tasks.ts</code>.</td></tr>
+              <tr><td>SQL migration (002 governance)</td><td><span class="pill blocked">Blocked</span></td><td>Drafted expand-only; not applied to a real PostgreSQL instance.</td></tr>
+              <tr><td>Live PostgreSQL integration</td><td><span class="pill blocked">Blocked</span></td><td>No DB instance, no concurrency/constraint proof.</td></tr>
+              <tr><td>Live GitHub App round-trip</td><td><span class="pill blocked">Blocked</span></td><td>No real credentials or recorded delivery round-trip.</td></tr>
+              <tr><td>Real runner / Docker / Compose</td><td><span class="pill blocked">Blocked</span></td><td>No runtime isolation proof; Compose/readiness gaps remain.</td></tr>
+              <tr><td>Dashboard / CLI</td><td><span class="pill neutral">Not built</span></td><td>No end-user UI or CLI implementation.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:20px" class="muted">Full detail: <a class="text-link" href="./docs.html#/verification">Verification &amp; evidence →</a></p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="num">05 / FAQ</span>
+            <h2>Plain answers.</h2>
+          </div>
+          <p>The important boundaries, stated directly.</p>
+        </div>
+        <div class="faq accordion">
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button">Is MAECP a coding agent? <span class="accordion-icon">+</span></button>
+            <div class="accordion-body">No. MAECP is the control plane around coding agents. Agents are treated as untrusted workers behind provider-agnostic contracts. MAECP is not tied to one model or vendor.</div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button">Can I self-host it with one command today? <span class="accordion-icon">+</span></button>
+            <div class="accordion-body">Not end-to-end. Local kernel verification works (<code class="inline-code">pnpm install --ignore-scripts</code>, <code class="inline-code">pnpm typecheck</code>, <code class="inline-code">pnpm test</code>). Real Compose startup, applied migrations, GitHub App wiring, and Docker runtime verification are still blocked. See the <a class="text-link" href="./docs.html#/self-hosting">self-hosting guide</a>.</div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button">Does MAECP auto-merge or deploy? <span class="accordion-icon">+</span></button>
+            <div class="accordion-body">No. There is no auto-merge or deploy path in the verified kernels, and GitHub protection rules are not bypassed by design. Human approval is bound to the exact action, subject, revision, and policy version, then consumed atomically once.</div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button">Do 246 passing tests mean the live system works? <span class="accordion-icon">+</span></button>
+            <div class="accordion-body">No. They verify deterministic kernels and specs with injected doubles. Live PostgreSQL, GitHub App, and Docker/Podman behavior remain explicitly unverified until recorded with real infrastructure and redacted evidence.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final">
+      <div class="wrap">
+        <p class="eyebrow" style="margin-bottom:14px;color:var(--accent)">Open source · self-hosted</p>
+        <h2>Put a governance boundary in front of your agents.</h2>
+        <p>Start with the verified kernels. Read the evidence. Bring your own infrastructure when you’re ready.</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#install">Install locally</a>
+          <a class="btn" href="./docs.html">Browse documentation</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span>MAECP</a>
+          <p>Multi-Agent Engineering Control Plane. Self-hosted governance for AI coding agents.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#safety">Safety model</a></li>
+            <li><a href="#install">Install</a></li>
+            <li><a href="#status">Status</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href="./docs.html">Overview</a></li>
+            <li><a href="./docs.html#/quickstart">Quickstart</a></li>
+            <li><a href="./docs.html#/self-hosting">Self-hosting</a></li>
+            <li><a href="./docs.html#/governance-api">API reference</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="./docs.html#/verification">Verification</a></li>
+            <li><a href="./docs.html#/blockers">Known blockers</a></li>
+            <li><a href="./docs.html#/changelog">Changelog</a></li>
+            <li><a href="./docs.html#/faq">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© MAECP. Static site. No live integration claims.</span>
+        <span>Agents propose. Policy decides. Humans approve. MAECP executes.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/site.js"></script>
+</body>
+</html>

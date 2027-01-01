@@ -23,9 +23,7 @@ export function handleReady(req: Request, res: Response): Response {
     objectStorage: "degraded", // placeholder
   };
 
-  const allCriticalOk = Object.values(checks).every(
-    (v) => v === true || typeof v === "boolean" && v === true
-  );
+  const allCriticalOk = Object.values(checks).every((v) => v === true);
 
   if (allCriticalOk) {
     return res.status(200).json({
@@ -43,4 +41,3 @@ export function handleReady(req: Request, res: Response): Response {
   }
 }
 
-export { handleLive, handleReady };

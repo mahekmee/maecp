@@ -4,7 +4,7 @@ This document defines how humans and AI coding agents work in the MAECP reposito
 
 ## 1. Current phase
 
-The project is in **Phase 0: research and product/architecture definition**. There is no application scaffold and no canonical install, test, or build command yet.
+The project's product phase remains **Phase 0: research and product/architecture definition** pending formal review and explicit plan/ADR updates. A partial workspace scaffold and deterministic security/governance domain packages now exist; `pnpm install --ignore-scripts`, `pnpm typecheck`, and `pnpm test` are canonical and verified (see `AGENTS.md` Commands). There is still no working application `build`, `start`, or Compose path (`apps/web` is empty and `apps/api`/`packages/db` do not typecheck).
 
 Phase 0 work produces documents, decision records, capability matrices, threat models, evaluation plans, and implementation tickets. Do not start Phase 1 application code until:
 

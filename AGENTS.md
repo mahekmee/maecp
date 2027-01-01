@@ -96,4 +96,10 @@ Every milestone or task handoff must state:
 
 ## Commands
 
-No application scaffold exists yet. Do not invent install, test, or build commands. Once the workspace is created, update this section with the canonical package-manager scripts and require agents to use them. Run commands through the package manager; do not install machine-wide dependencies to make a task pass.
+Canonical package manager: pnpm 10.0.0 (`packageManager` in root `package.json`, one committed `pnpm-lock.yaml`). Run commands from the repository root through pnpm; do not install machine-wide dependencies to make a task pass. Do not invent `build`, `start`, or `compose` commands — they are not working yet (see `docs/roadmap.md` and `docs/TODO.md`).
+
+- `pnpm install --ignore-scripts` — workspace install (verified 2026-12-28).
+- `pnpm typecheck` — strict TypeScript over the canonical test scope (`tsconfig.tests.json`) and the API baseline (`tsconfig.api.json`: all `apps/api` routes except the unowned `tasks.ts`, plus API tests/shims). `apps/api/index.ts` is still excluded from the baseline because it imports unowned broken `tasks.ts`.
+- `pnpm test` — deterministic Vitest suites (agents-core conformance and the crypto/policy/github/queue/runner/db packages including governance store kernels, plus the webhook route).
+
+These commands verify pure-domain and mock-conformance boundaries only; they do not prove live GitHub, database, or container-runtime behavior.

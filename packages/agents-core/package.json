@@ -5,15 +5,9 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc build --project tsconfig.agents-core.json",
-    "test": "vitest run",
-    "vitest": "vitest"
-  },
-  "vitest": {
-    "alias": {
-      "@maecp/contracts": "/packages/contracts/src",
-      "@maecp/agents-core": "/packages/agents-core/src"
-    }
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run tests/conformance.test.ts --config ../../vitest.config.ts"
   },
   "dependencies": {
     "@maecp/contracts": "0.1.0"
