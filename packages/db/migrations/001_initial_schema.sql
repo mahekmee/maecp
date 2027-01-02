@@ -42,6 +42,22 @@ CREATE TABLE organization_members (
   UNIQUE (org_id, user_id)
 );
 
+CREATE TABLE api_tokens (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  name TEXT NOT NULL,
+  token_prefix TEXT NOT NULL,
+  token_hash TEXT NOT NULL, -- never returned in plain text
+  scopes JSONB NOT NULL DEFAULT '[]'::jsonb,
+  expires_at TIMESTAMPTZ,
+  revoked_at TIMESTAMPTZ,
+  last_used_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX api_tokens_orgId_tokenPrefix_idx ON api_tokens (org_id, token_prefix);
+
 -- ============================================================
 -- GitHub Integration
 -- ============================================================
@@ -157,23 +173,6 @@ CREATE TABLE execution_events (
 -- Unique constraint on (session_id, seq) enforced via partial unique index
 CREATE UNIQUE INDEX idx_execution_events_session_seq ON execution_events (session_id, seq);
 
-CREATE TABLE usage_records (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  task_id UUID REFERENCES tasks(id) ON DELETE SET NULL,
-  attempt_id UUID REFERENCES agent_attempts(id) ON DELETE SET NULL,
-  session_id UUID REFERENCES agent_sessions(id) ON DELETE SET NULL,
-  provider TEXT NOT NULL, -- claude-code, codex, opencode
-  model TEXT NOT NULL,
-  input_tokens INTEGER, -- nullable
-  output_tokens INTEGER, -- nullable
-  cached_tokens INTEGER, -- nullable
-  cost_amount NUMERIC, -- nullable; null means unknown
-  cost_source TEXT NOT NULL DEFAULT 'unknown', -- provider_reported, configured_rate, unknown
-  evidence_ref TEXT, -- reference to stored evidence
-  recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
 -- ============================================================
 -- Tasks and Ownership
 -- ============================================================
@@ -249,6 +248,23 @@ CREATE TABLE agent_attempts (
 );
 
 CREATE UNIQUE INDEX idx_agent_attempts_task_attempt ON agent_attempts (task_id, attempt_number);
+
+CREATE TABLE usage_records (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  task_id UUID REFERENCES tasks(id) ON DELETE SET NULL,
+  attempt_id UUID REFERENCES agent_attempts(id) ON DELETE SET NULL,
+  session_id UUID REFERENCES agent_sessions(id) ON DELETE SET NULL,
+  provider TEXT NOT NULL, -- claude-code, codex, opencode
+  model TEXT NOT NULL,
+  input_tokens INTEGER, -- nullable
+  output_tokens INTEGER, -- nullable
+  cached_tokens INTEGER, -- nullable
+  cost_amount NUMERIC, -- nullable; null means unknown
+  cost_source TEXT NOT NULL DEFAULT 'unknown', -- provider_reported, configured_rate, unknown
+  evidence_ref TEXT, -- reference to stored evidence
+  recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
 -- ============================================================
 -- File Ownership Claims
@@ -346,15 +362,6 @@ CREATE TABLE commit_files (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE commit_attributions (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  commit_id UUID NOT NULL REFERENCES commits(id) ON DELETE CASCADE,
-  task_id UUID REFERENCES tasks(id) ON DELETE SET NULL,
-  attempt_id UUID REFERENCES agent_attempts(id) ON DELETE SET NULL,
-  pr_id UUID REFERENCES pull_requests(id) ON DELETE SET NULL,
-  source TEXT NOT NULL DEFAULT 'platform_record' -- platform_record, trailer_signal
-);
-
 -- ============================================================
 -- Pull Requests
 -- ============================================================
@@ -382,6 +389,15 @@ CREATE TABLE pull_requests (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   merged_at TIMESTAMPTZ,
   closed_at TIMESTAMPTZ
+);
+
+CREATE TABLE commit_attributions (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  commit_id UUID NOT NULL REFERENCES commits(id) ON DELETE CASCADE,
+  task_id UUID REFERENCES tasks(id) ON DELETE SET NULL,
+  attempt_id UUID REFERENCES agent_attempts(id) ON DELETE SET NULL,
+  pr_id UUID REFERENCES pull_requests(id) ON DELETE SET NULL,
+  source TEXT NOT NULL DEFAULT 'platform_record' -- platform_record, trailer_signal
 );
 
 CREATE TABLE pull_request_commits (
@@ -414,6 +430,21 @@ CREATE TABLE pull_request_tasks (
 -- ============================================================
 -- Reviews
 -- ============================================================
+
+CREATE TABLE pr_assessments (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  pr_id UUID NOT NULL REFERENCES pull_requests(id) ON DELETE CASCADE,
+  head_sha TEXT NOT NULL,
+  analyzer_version TEXT NOT NULL,
+  health_score NUMERIC, -- 0-100, nullable
+  breakdown JSON,
+  risk_level TEXT DEFAULT 'low',
+  summary TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX pr_assessments_prId_headSha_analyzerVersion_idx
+  ON pr_assessments (pr_id, head_sha, analyzer_version);
 
 CREATE TABLE reviews (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -596,6 +627,21 @@ CREATE TABLE ci_optimization_recommendations (
 -- Conflicts and Integration
 -- ============================================================
 
+CREATE TABLE integration_runs (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  repository_id UUID NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
+  base_sha TEXT NOT NULL,
+  combination_hash TEXT NOT NULL, -- base SHA + ordered set of head SHAs + algorithm version
+  status TEXT NOT NULL DEFAULT 'queued', -- queued, preparing, merging, validating, passed, failed, needs_human, cancelled, stale
+  workspace_ref TEXT, -- path to isolated integration workspace
+  summary TEXT,
+  requested_by UUID REFERENCES users(id),
+  start_at TIMESTAMPTZ,
+  completion_at TIMESTAMPTZ,
+  correlation_id TEXT,
+  UNIQUE (repository_id, combination_hash) -- moving any input invalidates the run
+);
+
 CREATE TABLE merge_conflicts (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   repository_id UUID NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
@@ -626,22 +672,7 @@ CREATE TABLE conflict_resolutions (
   selection TEXT, -- which candidate was selected
   selected_at TIMESTAMPTZ,
   pushed_at TIMESTAMPTZ,
-  model_metadata JSONB, -- non-secret model info used to generate
-);
-
-CREATE TABLE integration_runs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  repository_id UUID NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
-  base_sha TEXT NOT NULL,
-  combination_hash TEXT NOT NULL, -- base SHA + ordered set of head SHAs + algorithm version
-  status TEXT NOT NULL DEFAULT 'queued', -- queued, preparing, merging, validating, passed, failed, needs_human, cancelled, stale
-  workspace_ref TEXT, -- path to isolated integration workspace
-  summary TEXT,
-  requested_by UUID REFERENCES users(id),
-  start_at TIMESTAMPTZ,
-  completion_at TIMESTAMPTZ,
-  correlation_id TEXT,
-  UNIQUE (repository_id, combination_hash) -- moving any input invalidates the run
+  model_metadata JSONB -- non-secret model info used to generate
 );
 
 CREATE TABLE integration_run_items (
@@ -700,10 +731,10 @@ CREATE TABLE audit_events (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   org_id UUID NOT NULL,
   actor_type TEXT NOT NULL, -- user, agent, system, github
-  actor_id UUID NOT NULL, -- user ID, agent instance ID, GitHub ID
+  actor_id TEXT NOT NULL, -- user ID, agent instance ID, GitHub ID
   action TEXT NOT NULL, -- The action performed
   subject_type TEXT NOT NULL, -- task, attempt, pr, commit, policy, approval
-  subject_id UUID NOT NULL, -- identifier of the subject
+  subject_id TEXT NOT NULL, -- identifier of the subject
   correlation_id TEXT, -- link to originating request/job
   metadata JSONB NOT NULL DEFAULT '{}'::jsonb, -- redacted JSON with safe keys
   occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -716,12 +747,14 @@ CREATE TABLE audit_events (
 CREATE TABLE webhook_deliveries (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   repository_id UUID REFERENCES repositories(id) ON DELETE SET NULL,
-  event TEXT NOT NULL, -- the GitHub event type
-  delivery_id TEXT NOT NULL UNIQUE, -- GitHub delivery ID for dedupe
-  payload_hash TEXT NOT NULL, -- SHA-256 of raw body
-  status TEXT NOT NULL DEFAULT 'processed', -- processed, ignored, failed
+  delivery_id TEXT NOT NULL UNIQUE, -- GitHub X-GitHub-Delivery; uniqueness enforces dedupe
+  event TEXT NOT NULL,
+  action TEXT,
+  payload_hash TEXT NOT NULL, -- SHA-256 of exact raw body
+  status TEXT NOT NULL DEFAULT 'processing', -- processing, processed, ignored, failed
+  ignore_reason TEXT,
+  error JSONB, -- { code, message } when failed
   attempts INTEGER NOT NULL DEFAULT 1,
-  error TEXT,
   received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   processed_at TIMESTAMPTZ
 );

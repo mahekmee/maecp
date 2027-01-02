@@ -1,6 +1,6 @@
 # TODO — MAECP
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-31
 
 Items below are concrete, verifiable follow-ups discovered during inspection and the security-governance-kernel task. Ordering follows `docs/roadmap.md`.
 
@@ -14,10 +14,10 @@ Items below are concrete, verifiable follow-ups discovered during inspection and
 
 ## P1 — durability and isolation
 
-- [~] `WebhookDeliveryStore` and `WebhookProcessor` against PostgreSQL: pure store kernel + Drizzle backend + audit processor implemented and typechecked; unique delivery-ID claim requires a live PostgreSQL integration test and migration to verify.
+- [~] `WebhookDeliveryStore` and `WebhookProcessor` against PostgreSQL: pure store kernel + Drizzle backend + audit processor implemented and typechecked. Real disposable PostgreSQL 18.1 proof (local temp cluster, direct `pg` SQL, 2026-12-31): `001_initial_schema.sql`/`002_governance_policies_and_approvals.sql` applied (002 idempotent) after aligning 001 with Drizzle/store-used fields; `webhook_deliveries.delivery_id` uniqueness verified (23505) and webhook/audit columns verified. Still unverified: Drizzle store/API runtime on real PostgreSQL and a real end-to-end webhook delivery round-trip.
 - [ ] Implement `@maecp/queue` transitions over PostgreSQL with conditional updates on status and lease token; add concurrency/expiry integration tests.
 - [ ] Implement a runner port that executes `@maecp/runner` container specs with `shell: false`; verify isolation with hostile README/issue/test fixtures and a real Docker/Podman runtime.
-- [~] Versioned org policy storage and approval store with conditional-UPDATE consume (`status = 'approved'`), bound to action, subject, revision, and policy version: pure kernel + Drizzle backend + deterministic tests pass; governance HTTP route module (`apps/api/routes/governance.ts`, auth-injected, not mounted) typechecked/tested; expand-only SQL migration drafted (`packages/db/migrations/002_governance_policies_and_approvals.sql`, not applied). Live PostgreSQL constraint/concurrency verification and mounted/authenticated API wiring remain blocked.
+- [~] Versioned org policy storage and approval store with conditional-UPDATE consume (`status = 'approved'`), bound to action, subject, revision, and policy version: pure kernel + Drizzle backend + deterministic tests pass; governance HTTP route module (`apps/api/routes/governance.ts`, auth-injected, not mounted) typechecked/tested; expand-only SQL migration `002_governance_policies_and_approvals.sql` applied on disposable local PostgreSQL 18.1 (idempotent re-apply verified). Direct SQL proof (8/8 total checks) confirmed policy `(org_id,version)` uniqueness, single active-policy slot, atomic single-use approval consume, wrong-revision block, and cross-org block. Still unverified: Drizzle store/API runtime on real PostgreSQL, multi-process concurrency, and mounted/authenticated API wiring.
 - [ ] Implement GitHub App JWT + short-lived installation tokens downscoped per repository/task.
 
 ## P2 — self-hosting and product surfaces
